@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D6B5B">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>POS เครดิต ชำนาญฤทธิ์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one working column; sticky header with staff + tabs; sale screen first, office tabs after. */
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --ink:#15201D; --muted:#5A6A65; --line:#D5DDDA; --soft:#E8EEEC;
+  --accent:#0D6B5B; --accent-ink:#FFFFFF; --accent-soft:#DCEFEA;
+  --ok:#1E8449; --ok-soft:#E1F3E8; --warn:#A86A0C; --warn-soft:#FBF0D9; --bad:#BF3328; --bad-soft:#FBE4E1;
+  --font:"IBM Plex Sans Thai",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1412; --surface:#161F1C; --ink:#E4ECE9; --muted:#93A39E; --line:#2A3632; --soft:#1D2825;
+  --accent:#3DB49C; --accent-ink:#06120F; --accent-soft:#16332D;
+  --ok:#52C47F; --ok-soft:#163222; --warn:#E3A83B; --warn-soft:#352A12; --bad:#F06A5E; --bad-soft:#3A1A17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --surface:#161F1C; --ink:#E4ECE9; --muted:#93A39E; --line:#2A3632; --soft:#1D2825;
+  --accent:#3DB49C; --accent-ink:#06120F; --accent-soft:#16332D;
+  --ok:#52C47F; --ok-soft:#163222; --warn:#E3A83B; --warn-soft:#352A12; --bad:#F06A5E; --bad-soft:#3A1A17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}
+.brand{font-weight:700;font-size:17px;margin-right:auto}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.staff{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+nav button{border:0;background:none;font:inherit;font-weight:500;color:var(--muted);padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+main{padding-block:20px 48px}
+h2{font-size:20px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid2>*{min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.big{font-size:22px;font-family:var(--mono);font-weight:600;padding:12px 14px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
+.btn.lg{font-size:17px;padding:14px 18px;width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>*{flex:1 1 140px}
+.row>.btn{flex:0 0 auto}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.muted{color:var(--muted)}
+.results{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hit{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.hit:hover{border-color:var(--accent)}
+.plate{font-family:var(--mono);font-weight:600;font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-green{background:var(--ok-soft);color:var(--ok)} .s-yellow{background:var(--warn-soft);color:var(--warn)} .s-red{background:var(--bad-soft);color:var(--bad)}
+.card-cust{border-left:4px solid var(--line)}
+.card-cust.s-green{border-left-color:var(--ok);background:var(--surface);color:inherit}
+.card-cust.s-yellow{border-left-color:var(--warn);background:var(--surface);color:inherit}
+.card-cust.s-red{border-left-color:var(--bad);background:var(--surface);color:inherit}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;text-align:right}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+.total b{font-family:var(--mono);font-size:26px}
+.alert{border-radius:8px;padding:10px 12px;font-size:14px}
+.alert.bad{background:var(--bad-soft);color:var(--bad)} .alert.warn{background:var(--warn-soft);color:var(--warn)} .alert.info{background:var(--soft);color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.check input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+tr.void td{color:var(--muted);text-decoration:line-through}
+tr.void td.keep{text-decoration:none}
+.slip{max-width:340px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px 18px 14px;font-size:13px;box-shadow:0 1px 0 var(--line)}
+.slip h3{margin:0;text-align:center;font-size:15px}
+.slip .c{text-align:center;color:var(--muted);font-size:12px}
+.slip hr{border:0;border-top:1px dashed var(--line);margin:10px 0}
+.slip .sign{margin-top:28px;border-top:1px solid var(--muted);padding-top:4px;text-align:center;color:var(--muted);font-size:12px}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20}
+.custhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.meter{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter.s-yellow i{background:var(--warn)} .meter.s-red i{background:var(--bad)}
+.meter.s-yellow,.meter.s-red,.meter.s-green{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div id="loginView" class="login" hidden>
+  <form id="loginForm" class="panel stack" style="max-width:380px;width:100%">
+    <div><div class="brand" style="margin:0">ชำนาญฤทธิ์เซอร์วิส</div><p class="sub" style="margin:4px 0 0">ระบบขายน้ำมันเครดิต · เข้าสู่ระบบ</p></div>
+    <label class="f" for="lg_email">อีเมล<input id="lg_email" type="email" autocomplete="username" required></label>
+    <label class="f" for="lg_pass">รหัสผ่าน<input id="lg_pass" type="password" autocomplete="current-password" required></label>
+    <div id="lg_msg" class="alert bad" hidden></div>
+    <button class="btn pri lg" id="lg_btn" type="submit">เข้าสู่ระบบ</button>
+  </form>
+</div>
+<div id="appView" hidden>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">ชำนาญฤทธิ์เซอร์วิส<small>ขายเครดิตหน้าลาน</small></div>
+      <div class="staff"><span>พนักงาน</span><select id="staffSel" style="width:auto"></select><button class="btn" id="logoutBtn" title="ออกจากระบบ" style="padding:6px 10px">ออกจากระบบ</button></div>
+    </div>
+    <nav id="tabs" role="tablist">
+      <button data-tab="sell" aria-selected="true">ขายเครดิต</button>
+      <button data-tab="today">บิลย้อนหลัง</button>
+      <button data-tab="sum">สรุปยอด</button>
+      <button data-tab="cust">ลูกค้าและวงเงิน</button>
+      <button data-tab="veh">รถและคนขับ</button>
+      <button data-tab="set">ราคาและพนักงาน</button>
+      <button data-tab="audit">ประวัติการแก้ไข</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="offline" class="alert info" hidden>กำลังโหลดข้อมูล…</div>
+
+  <!-- ขายเครดิต -->
+  <section data-pane="sell" class="stack">
+    <div><h2>ขายเครดิต</h2><p class="sub">พิมพ์เลขทะเบียนหัวหรือหาง เลือกรถ แล้วคีย์ลิตร</p></div>
+    <div class="grid2">
+      <div class="stack">
+        <div class="panel">
+          <label class="f" for="q">ทะเบียนรถ<input id="q" class="big" inputmode="numeric" autocomplete="off" placeholder="เช่น 2182"></label>
+          <div id="hits" class="results"></div>
+        </div>
+        <div id="custCard"></div>
+      </div>
+      <div class="stack">
+        <div class="panel stack" id="saleForm">
+          <div class="row">
+            <label class="f" for="liters">ลิตร<input id="liters" class="big" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+            <label class="f" for="baht">หรือเติมเป็นบาท<input id="baht" class="big" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+          </div>
+          <label class="f" for="driver">ชื่อคนขับ<input id="driver" autocomplete="off" placeholder="เลือกรถก่อน"></label>
+          <label class="f" for="mileage">เลขไมล์รถ (กม.)<input id="mileage" class="mono" type="number" inputmode="numeric" min="0" step="1" placeholder="ดูจากหน้าปัดรถ"></label>
+          <div class="muted" style="font-size:13px;margin-top:-8px" id="mileHint"></div>
+          <div class="row">
+            <label class="f" for="sale_date">วันที่ขาย<input id="sale_date" type="date"></label>
+            <label class="f" for="sale_price">ราคา/ลิตร รวม VAT (ดีเซล B7)<input id="sale_price" class="mono" type="number" step="0.01" inputmode="decimal"></label>
+          </div>
+          <div class="muted" style="font-size:13px;margin-top:-8px" id="priceShow"></div>
+          <div class="total"><span class="muted">ยอดเงิน</span><b id="amountShow">0.00</b></div>
+          <div id="redBox" hidden class="stack">
+            <div class="alert bad" id="redMsg"></div>
+            <label class="check" for="redOk"><input type="checkbox" id="redOk"><span>แจ้งคนขับให้บอกลูกค้าเรื่องเคลียร์บิลแล้ว</span></label>
+          </div>
+          <div id="formMsg" class="alert warn" hidden></div>
+          <button class="btn pri lg" id="saveBtn" disabled>บันทึกบิล</button>
+        </div>
+        <div id="slipBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- วันนี้ -->
+  <section data-pane="today" class="stack" hidden>
+    <div><h2>บิลขายเครดิต</h2><p class="sub" id="todaySum"></p></div>
+    <div class="row">
+      <label class="f" for="bf_from">ตั้งแต่วันที่<input id="bf_from" type="date"></label>
+      <label class="f" for="bf_to">ถึงวันที่<input id="bf_to" type="date"></label>
+      <label class="f" for="bf_cust">ลูกค้า<select id="bf_cust"></select></label>
+      <label class="f" for="bf_q">ค้นหา<input id="bf_q" placeholder="เลขบิล ทะเบียน หรือคนขับ"></label>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <span class="muted" style="font-size:13px">เลือกเร็ว</span>
+      <button class="btn" data-qd="today">วันนี้</button><button class="btn" data-qd="yday">เมื่อวาน</button><button class="btn" data-qd="7">7 วันล่าสุด</button><button class="btn" data-qd="month">เดือนนี้</button><button class="btn" data-qd="lmonth">เดือนที่แล้ว</button>
+      <span style="flex:1"></span>
+      <span id="bfDl" style="display:contents"><button class="btn" id="bfXlsx">ดาวน์โหลด Excel</button><button class="btn pri" id="bfPdf">ดาวน์โหลด PDF</button></span>
+    </div>
+    <div id="voidBox"></div>
+    <div id="todayList"></div>
+  </section>
+
+  <!-- สรุปยอด -->
+  <section data-pane="sum" class="stack" hidden>
+    <div><h2>สรุปยอด</h2><p class="sub">เลือกลูกค้าและช่วงวันที่ ดูรายละเอียดทุกบิล ใส่ส่วนลด แล้วบันทึกเป็นใบสรุปยอด</p></div>
+    <div class="row">
+      <label class="f" for="sm_cust">ลูกค้า<select id="sm_cust"></select></label>
+      <label class="f" for="sm_from">ตั้งแต่วันที่<input id="sm_from" type="date"></label>
+      <label class="f" for="sm_to">ถึงวันที่<input id="sm_to" type="date"></label>
+    </div>
+    <label class="check" for="sm_excl"><input type="checkbox" id="sm_excl" checked><span>ไม่รวมบิลที่อยู่ในใบสรุปยอดอื่นแล้ว</span></label>
+    <div id="smBody"></div>
+    <div class="panel stack" id="smCalc">
+      <b>สรุปยอดเงิน</b>
+      <dl class="kv" style="margin:0"><dt>จำนวนบิล</dt><dd class="mono" id="sm_n">0</dd><dt>ลิตรรวม</dt><dd class="mono" id="sm_l">0.00</dd><dt>ยอดรวมก่อนส่วนลด</dt><dd class="mono" id="sm_g">0.00</dd></dl>
+      <div id="smDiscWrap" class="stack">
+        <div class="row">
+          <label class="f" for="sm_dtype">ส่วนลดแบบ<select id="sm_dtype"><option value="perL">บาทต่อลิตร</option><option value="baht">จำนวนเงิน (บาท)</option><option value="pct">เปอร์เซ็นต์ของยอดรวม</option></select></label>
+          <label class="f" for="sm_dval">ส่วนลด<input id="sm_dval" class="mono" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0"></label>
+          <label class="f" for="sm_note">หมายเหตุส่วนลด<input id="sm_note" placeholder="เช่น ลูกค้าประจำ ชำระตรงเวลา"></label>
+        </div>
+        <dl class="kv" style="margin:0"><dt>ส่วนลด</dt><dd class="mono" id="sm_d">0.00</dd></dl>
+      </div>
+      <div class="total"><span class="muted">ยอดสุทธิ (รวม VAT)</span><b id="sm_net">0.00</b></div>
+      <div id="sm_msg" class="alert info" hidden></div>
+      <button class="btn pri lg" id="sm_save" disabled>บันทึกใบสรุปยอด</button>
+    </div>
+    <div class="stack"><b>ใบสรุปยอดที่บันทึกแล้ว</b><div id="smSaved"></div><div id="smView"></div></div>
+  </section>
+
+  <!-- ลูกค้า -->
+  <section data-pane="cust" class="stack" hidden>
+    <div><h2>ลูกค้าและวงเงิน</h2><p class="sub">เรียงจากสถานะที่ต้องดูแลก่อน · เคลียร์บิลเมื่อยอดค้างถึงวงเงิน หรือครบรอบวันนับจากบิลค้างแรก</p></div>
+    <div id="custList" class="stack"></div>
+    <div class="panel stack">
+      <b>เพิ่มลูกค้าเครดิต</b>
+      <div class="row">
+        <label class="f" for="nc_name">ชื่อลูกค้า<input id="nc_name" placeholder="บจก. …"></label>
+        <label class="f" for="nc_limit">วงเงิน (บาท)<input id="nc_limit" type="number" value="300000"></label>
+        <label class="f" for="nc_days">รอบเคลียร์ (วัน)<input id="nc_days" type="number" value="7"></label>
+        <button class="btn pri" id="nc_add">เพิ่มลูกค้า</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- รถ -->
+  <section data-pane="veh" class="stack" hidden>
+    <div><h2>รถและคนขับ</h2><p class="sub" id="vehSum"></p></div>
+    <div class="row">
+      <label class="f" for="vq">ค้นหา<input id="vq" placeholder="ทะเบียน ชื่อ หรือชื่อเล่น"></label>
+      <label class="f" for="vc">ลูกค้า<select id="vc"></select></label>
+    </div>
+    <div id="vehTable"></div>
+    <div class="panel stack" id="vehForm">
+      <b id="vf_title">เพิ่มรถ</b>
+      <div class="row">
+        <label class="f" for="vf_head">ทะเบียนหัว<input id="vf_head" placeholder="70-2182"></label>
+        <label class="f" for="vf_trailer">ทะเบียนหาง<input id="vf_trailer" placeholder="70-2183"></label>
+        <label class="f" for="vf_cust">ลูกค้า<select id="vf_cust"></select></label>
+      </div>
+      <div class="row">
+        <label class="f" for="vf_driver">คนขับประจำ<input id="vf_driver"></label>
+        <label class="f" for="vf_nick">ชื่อเล่น<input id="vf_nick"></label>
+        <label class="f" for="vf_phone">เบอร์โทร<input id="vf_phone" inputmode="tel"></label>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" id="vf_cancel" hidden>ยกเลิกแก้ไข</button>
+        <button class="btn pri" id="vf_save">บันทึกรถ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ตั้งค่า -->
+  <section data-pane="set" class="stack" hidden>
+    <div><h2>ราคาและพนักงาน</h2><p class="sub">เลือกวันเวลาที่ราคามีผล ตั้งล่วงหน้าได้ บิลเก่าเก็บราคา ณ วันที่ขายไว้แล้ว ไม่เปลี่ยนตาม</p></div>
+    <div class="grid2">
+      <div class="panel stack">
+        <b>ราคาดีเซล B7 หน้าปั๊ม</b>
+        <div class="row">
+          <label class="f" for="np">ราคา/ลิตร รวม VAT<input id="np" type="number" step="0.01" inputmode="decimal"></label>
+          <label class="f" for="np_date">มีผลวันที่<input id="np_date" type="date"></label>
+          <label class="f" for="np_time">เวลา<input id="np_time" type="time"></label>
+          <button class="btn pri" id="np_save">ตั้งราคา</button>
+        </div>
+        <div id="priceHist"></div>
+      </div>
+      <div class="panel stack">
+        <b>พนักงานเติมน้ำมัน</b>
+        <div class="row">
+          <label class="f" for="ns">ชื่อพนักงาน<input id="ns"></label>
+          <button class="btn pri" id="ns_add">เพิ่ม</button>
+        </div>
+        <div id="staffList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- audit -->
+  <section data-pane="audit" class="stack" hidden>
+    <div><h2>ประวัติการแก้ไข</h2><p class="sub">ทุกการขาย ยกเลิก เปลี่ยนราคา เปลี่ยนวงเงิน และการขายขณะเกินเงื่อนไข · ลบไม่ได้</p></div>
+    <div id="auditList"></div>
+  </section>
+</main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const S={customers:[],vehicles:[],staff:[],prices:[],sales:[],audit:[],statements:[],payments:[]};
+let db=null, userApi=null, me='anon', sel=null, saving=false, editingVeh=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baht=n=>(Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const DAY=864e5;
+const dkey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const dayIdx=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)};
+const fdate=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+const ftime=t=>new Date(t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+const norm=s=>String(s||'').replace(/[^0-9a-zก-๙]/gi,'');
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+const custOf=id=>S.customers.find(c=>c.id===id);
+const cn=o=>custOf(o.customerId)?.name||o.customerName||'';
+const curPrice=()=>{const now=Date.now();return S.prices.filter(p=>p.effectiveAt<=now).sort((a,b)=>b.effectiveAt-a.effectiveAt)[0]};
+function staffName(){try{return localStorage.getItem('staff')||''}catch(e){return ''}}
+
+function status(cid,extra=0){
+  const c=custOf(cid)||{limit:300000,cycleDays:7,warnPct:80};
+  const unpaid=S.sales.filter(s=>s.customerId===cid&&s.status==='ok'&&!s.paid);
+  const out=unpaid.reduce((a,s)=>a+(s.amount||0),0)+extra-S.statements.filter(t=>t.customerId===cid&&t.status==="open").reduce((a,t)=>a+(t.discountAmount||0),0);
+  let oldest=unpaid.length?Math.min(...unpaid.map(s=>s.at)):(extra>0?Date.now():null);
+  const day=oldest?dayIdx(Date.now())-dayIdx(oldest)+1:0;
+  const lim=c.limit||300000, cyc=c.cycleDays||7, warn=(c.warnPct||80)/100;
+  let st='green', why=[];
+  if(out>=lim){st='red';why.push('ยอดค้างถึงวงเงิน')}
+  if(day>cyc){st='red';why.push(`เลย ${cyc} วันยังไม่เคลียร์`)}
+  if(st!=='red'){ if(out>=lim*warn){st='yellow';why.push('ยอดค้างใกล้วงเงิน')} if(day>=cyc-1&&day>0){st='yellow';why.push(`วันที่ ${day} ของรอบ ${cyc} วัน`)} }
+  return {st,out,lim,cyc,day,oldest,why,count:unpaid.length};
+}
+const ST={green:'ปกติ',yellow:'ใกล้ครบ',red:'เกินเงื่อนไข'};
+const pill=st=>`<span class="pill s-${st}">${ST[st]}</span>`;
+
+async function audit(action,detail){ if(!db)return; try{await db.collection('audit').add({at:Date.now(),staff:staffName()||'-',action,detail})}catch(e){} }
+
+/* tabs */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab);
+  try{localStorage.setItem('tab',b.dataset.tab)}catch(e){}});
+try{const t=localStorage.getItem('tab');if(t){const b=document.querySelector(`#tabs [data-tab="${t}"]`);b&&b.click()}}catch(e){}
+
+/* staff select */
+function renderStaffSel(){
+  const cur=staffName(), act=S.staff.filter(s=>s.active!==false);
+  $('staffSel').innerHTML=`<option value="">— เลือก —</option>`+act.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('');
+}
+$('staffSel').onchange=e=>{try{localStorage.setItem('staff',e.target.value)}catch(x){} updateForm()};
+
+/* ---------- sell ---------- */
+function renderHits(){
+  const q=norm($('q').value); const box=$('hits');
+  if(!q){box.innerHTML='';return}
+  const list=S.vehicles.filter(v=>norm(v.head).includes(q)||norm(v.trailer).includes(q)).slice(0,8);
+  if(!list.length){box.innerHTML=`<div class="alert warn">ไม่พบทะเบียนนี้ในระบบ ขายเครดิตไม่ได้ ให้สำนักงานเพิ่มรถก่อน</div>`;return}
+  box.innerHTML=list.map(v=>{const st=status(v.customerId).st;return `<button class="hit" data-v="${esc(v.id)}"><span><span class="plate">${esc(v.head)} / ${esc(v.trailer)}</span><br><span class="muted" style="font-size:13px">${esc(custOf(v.customerId)?.name||'-')} · ${esc(v.driverName||'')}${v.nickname?' ('+esc(v.nickname)+')':''}</span></span>${pill(st)}</button>`}).join('');
+}
+$('q').addEventListener('input',()=>{sel=null;renderHits();renderCust();updateForm()});
+$('hits').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
+  sel=S.vehicles.find(v=>v.id===b.dataset.v); $('q').value=sel.head; $('hits').innerHTML='';
+  $('driver').value=sel.driverName||''; $('slipBox').innerHTML=''; $('redOk').checked=false;
+  renderCust(); updateForm(); $('liters').focus();});
+
+function renderCust(){
+  const box=$('custCard'); if(!sel){box.innerHTML='';return}
+  const c=custOf(sel.customerId); const s=status(sel.customerId);
+  box.innerHTML=`<div class="panel card-cust s-${s.st}"><div class="custhead"><div><div class="plate">${esc(sel.head)} / ${esc(sel.trailer)}</div><b>${esc(c?.name||'-')}</b></div>${pill(s.st)}</div>
+  ${s.why.length?`<p class="muted" style="margin:8px 0 0;font-size:13px">${esc(s.why.join(' · '))}</p>`:''}
+  <p class="muted" style="margin:6px 0 0;font-size:13px">ยอดค้างและวงเงินดูได้ที่สำนักงาน</p></div>`;
+}
+
+let priceTouched=false;
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function saleAt(){const v=$('sale_date').value, n=new Date(); if(!v)return n.getTime(); const [y,m,d]=v.split('-').map(Number); return Math.min(new Date(y,m-1,d,n.getHours(),n.getMinutes(),n.getSeconds()).getTime(),Date.now())}
+function priceAt(t){return S.prices.filter(p=>p.effectiveAt<=t).sort((a,b)=>b.effectiveAt-a.effectiveAt)[0]}
+function updateForm(){
+  $('sale_date').max=todayStr(); if(!$('sale_date').value)$('sale_date').value=todayStr();
+  const posted=priceAt(saleAt());
+  if(!priceTouched)$('sale_price').value=posted?posted.price.toFixed(2):'';
+  const back=$('sale_date').value!==todayStr();
+  $('priceShow').textContent=(posted?`ราคาหน้าปั๊ม ณ วันที่เลือก ${baht(posted.price)} บาท/ลิตร · แก้ได้ถ้าตกลงราคาอื่น`:'ยังไม่มีราคาหน้าปั๊มของวันที่เลือก ใส่ราคาเองได้')+(back?' · บิลนี้จะบันทึกเป็นบิลย้อนหลัง':'');
+  const pv=Math.round(parseFloat($('sale_price').value)*100)/100; const p=pv>0&&pv<=200?{price:pv}:null;
+  let L,amt;
+  if(fillMode==='B'){const B=Math.round((parseFloat($('baht').value)||0)*100)/100; amt=B; L=p?Math.round(B/p.price*100)/100:0; if(document.activeElement!==$('liters'))$('liters').value=B&&p?L.toFixed(2):'';}
+  else{L=parseFloat($('liters').value)||0; amt=p?Math.round(L*p.price*100)/100:0; if(document.activeElement!==$('baht'))$('baht').value=L&&p?amt.toFixed(2):'';}
+  $('amountShow').textContent=baht(amt);
+  let msg=''; if(!staffName())msg='เลือกชื่อพนักงานที่มุมขวาบนก่อน'; else if(!p)msg='ใส่ราคาต่อลิตร';
+  else if(L>1000)msg='เกิน 1,000 ลิตรต่อบิล ตรวจตัวเลขอีกครั้ง';
+  $('formMsg').hidden=!msg; $('formMsg').textContent=msg;
+  let red=false;
+  if(sel&&L>0&&p){const s=status(sel.customerId,amt); red=s.st==='red';
+    $('redMsg').textContent=`ลูกค้ารายนี้เกินเงื่อนไขเครดิต (${s.why.join(' · ')}) ยังเติมได้ แต่ระบบจะแจ้งผู้จัดการ`;}
+  $('redBox').hidden=!red;
+  const mi=parseInt($('mileage').value,10), last=sel?lastMile(sel.id):null;
+  $('mileHint').textContent=!sel?'':last?`ไมล์ครั้งก่อนของรถคันนี้ ${last.mileage.toLocaleString('th-TH')} กม. (${fdate(last.at)})`+(mi>=0&&mi<last.mileage?' · เลขที่คีย์น้อยกว่าครั้งก่อน ตรวจอีกครั้ง':''):'ยังไม่เคยบันทึกไมล์รถคันนี้';
+  $('saveBtn').disabled=saving||!db||!sel||!p||!staffName()||!(L>0)||L>1000||!$('driver').value.trim()||!(mi>=0)||(red&&!$('redOk').checked);
+}
+function lastMile(vid){return S.sales.filter(s=>s.vehicleId===vid&&s.status==='ok'&&s.mileage>=0).sort((a,b)=>b.at-a.at)[0]||null}
+let fillMode='L';
+['driver','mileage'].forEach(i=>$(i).addEventListener('input',updateForm));
+$('liters').addEventListener('input',()=>{fillMode='L';updateForm()});
+$('baht').addEventListener('input',()=>{fillMode='B';updateForm()}); $('redOk').onchange=updateForm;
+$('sale_price').addEventListener('input',()=>{priceTouched=true;updateForm()});
+$('sale_date').addEventListener('change',()=>{priceTouched=false;updateForm()});
+
+async function nextBillNo(){return rpcNo('bill','CR')}
+$('saveBtn').onclick=async()=>{
+  if($('saveBtn').disabled)return; saving=true; updateForm();
+  const at=saleAt(), posted=priceAt(at), p={price:Math.round(parseFloat($('sale_price').value)*100)/100}, B=Math.round((parseFloat($('baht').value)||0)*100)/100, L=fillMode==='B'?Math.round(B/p.price*100)/100:Math.round(parseFloat($('liters').value)*100)/100, amt=fillMode==='B'?B:Math.round(L*p.price*100)/100;
+  const back=dkey(at)!==dkey(Date.now()), over=!posted||Math.abs(posted.price-p.price)>0.001;
+  const before=status(sel.customerId,amt); const dup=S.sales.find(s=>s.vehicleId===sel.id&&s.status==='ok'&&s.liters===L&&Date.now()-s.at<5*60e3);
+  if(dup&&!$("saveBtn").dataset.dupok){$('formMsg').hidden=false;$('formMsg').textContent=`มีบิล ${dup.billNo} ทะเบียนนี้ ${L} ลิตร เมื่อไม่ถึง 5 นาทีก่อน กด "บันทึกบิล" อีกครั้งถ้าเป็นการเติมใหม่จริง`;$("saveBtn").dataset.dupok="1";saving=false;$('saveBtn').disabled=false;return}
+  delete $("saveBtn").dataset.dupok;
+  try{
+    const billNo=await nextBillNo(); const c=custOf(sel.customerId);
+    const sale={billNo,at,recordedAt:Date.now(),backdated:back,postedPrice:posted?posted.price:null,customerId:sel.customerId,customerName:c?.name||'',vehicleId:sel.id,head:sel.head,trailer:sel.trailer,
+      driverName:$('driver').value.trim(),mileage:parseInt($('mileage').value,10),staff:staffName(),product:'ดีเซล B7',liters:L,price:p.price,amount:amt,status:'ok',paid:false,statusAtSale:before.st,overRedConfirmed:before.st==='red'};
+    await db.collection('sales').doc(billNo).set(sale);
+    await audit('ขายเครดิต',`${billNo} ${sale.head} ${L} ล. × ${baht(p.price)} = ${baht(amt)} บาท`);
+    if(back) await audit('บันทึกบิลย้อนหลัง',`${billNo} วันที่ขาย ${fdate(at)}`);
+    if(over) await audit('ราคาต่างจากหน้าปั๊ม',`${billNo} ${posted?baht(posted.price):'ไม่มีราคาหน้าปั๊ม'} → ${baht(p.price)}`);
+    if(before.st==='red') await audit('ขายขณะเกินเงื่อนไข',`${billNo} ${sale.customerName}: ${before.why.join(', ')}`);
+    showSlip(sale); $('liters').value=''; $('baht').value=''; fillMode='L'; $('mileage').value=''; priceTouched=false; $('sale_date').value=todayStr(); $('q').value=''; sel=null; renderCust(); toast(`บันทึกบิล ${billNo} แล้ว`);
+  }catch(e){ $('formMsg').hidden=false; $('formMsg').textContent='บันทึกไม่สำเร็จ ลองกดอีกครั้ง ('+(e.code||e.message)+')'; }
+  saving=false; updateForm();
+};
+function slipHTML(s){return `<div class="slip"><h3>ชำนาญฤทธิ์เซอร์วิส</h3><div class="c">ใบส่งน้ำมันเครดิต (ไม่ใช่ใบกำกับภาษี)</div><hr>
+  <dl class="kv"><dt>เลขที่</dt><dd class="mono">${esc(s.billNo)}</dd><dt>วันที่ขาย</dt><dd>${fdate(s.at)}${s.backdated?' (ลงย้อนหลัง)':' '+ftime(s.at)}</dd><dt>ลูกค้า</dt><dd>${esc(cn(s))}</dd><dt>ทะเบียน</dt><dd class="mono">${esc(s.head)} / ${esc(s.trailer)}</dd><dt>คนขับ</dt><dd>${esc(s.driverName)}</dd>${s.mileage>=0?`<dt>เลขไมล์</dt><dd class="mono">${s.mileage.toLocaleString('th-TH')} กม.</dd>`:''}</dl><hr>
+  <dl class="kv"><dt>${esc(s.product)}</dt><dd class="mono">${s.liters.toFixed(2)} ล.</dd><dt>ราคา/ลิตร</dt><dd class="mono">${baht(s.price)}</dd></dl>
+  <div class="total"><span>ยอดเงิน (รวม VAT)</span><b style="font-size:20px">${baht(s.amount)}</b></div>
+  ${s.status==='void'?'<div class="alert bad" style="margin-top:8px">ยกเลิกแล้ว</div>':''}${s.edited?`<div class="alert info" style="margin-top:8px">แก้ไขแล้ว ${s.editCount||1} ครั้ง</div>`:''}
+  <div class="sign">ลายมือชื่อคนขับ</div><div class="c" style="margin-top:8px">พนักงาน: ${esc(s.staff)}</div></div>`}
+function showSlip(s){$('slipBox').innerHTML=`<div class="stack"><div class="muted" style="font-size:13px">สลิปบิลล่าสุด (ต่อเครื่องพิมพ์ 80 มม. ในเฟสถัดไป)</div>${slipHTML(s)}</div>`}
+
+/* ---------- bills (history + edit) ---------- */
+let voidTarget=null, editTarget=null;
+const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const ymdKey=v=>Number(String(v).replace(/-/g,''));
+$('bf_from').value=$('bf_to').value=ymd(Date.now());
+['bf_cust','bf_q'].forEach(i=>$(i).addEventListener('input',renderToday));
+$('bf_from').addEventListener('input',()=>{if($('bf_from').value&&(!$('bf_to').value||$('bf_to').value<$('bf_from').value))$('bf_to').value=$('bf_from').value;renderToday()});
+$('bf_to').addEventListener('input',()=>{if($('bf_to').value&&$('bf_from').value>$('bf_to').value)$('bf_from').value=$('bf_to').value;renderToday()});
+document.querySelector('[data-pane="today"]').addEventListener('click',e=>{const b=e.target.closest('[data-qd]');if(!b)return;const d=new Date(),k=b.dataset.qd;let f=d,t=d;
+  if(k==='yday'){f=t=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)} else if(k==='7'){f=new Date(d.getFullYear(),d.getMonth(),d.getDate()-6)} else if(k==='month'){f=new Date(d.getFullYear(),d.getMonth(),1)} else if(k==='lmonth'){f=new Date(d.getFullYear(),d.getMonth()-1,1);t=new Date(d.getFullYear(),d.getMonth(),0)}
+  $('bf_from').value=ymd(f);$('bf_to').value=ymd(t);renderToday()});
+let billList=[];
+function billMeta(){const f=$('bf_from').value,t=$('bf_to').value,c=custOf($('bf_cust').value);return {range:f===t?thd(f):`${thd(f)} – ${thd(t)}`,file:f===t?f:`${f}_${t}`,cust:c?c.name:'ทุกลูกค้า'}}
+$('bfXlsx').onclick=e=>{
+  if(!window.XLSX){toast('โหลดตัวสร้าง Excel ไม่สำเร็จ');return} if(!billList.length){toast('ไม่มีบิลในช่วงที่เลือก');return}
+  const m=billMeta(), list=billList.slice().sort((a,b)=>a.at-b.at);
+  const aoa=[['ชำนาญฤทธิ์เซอร์วิส'],['รายงานบิลขายน้ำมันเครดิต (ราคารวม VAT)'],['วันที่',m.range,'','ลูกค้า',m.cust],[],['ลำดับ','วันที่ขาย','เวลา','เลขบิล','ลูกค้า','ทะเบียนหัว','ทะเบียนหาง','คนขับ','เลขไมล์','ลิตร','บาท/ลิตร','ยอดเงิน (บาท)','สถานะ','พนักงาน']];
+  const r0=aoa.length+1;
+  list.forEach((b,i)=>aoa.push([i+1,fdate(b.at),ftime(b.at),b.billNo,cn(b),b.head,b.trailer,b.driverName,b.mileage>=0?b.mileage:'',b.liters,b.price,b.amount,b.status==='void'?'ยกเลิก':b.paid?'ชำระแล้ว':'ค้างชำระ',b.staff||'']));
+  const r1=aoa.length, ws=XLSX.utils.aoa_to_sheet(aoa), r=r1+2;
+  ws['I'+r]={t:'s',v:'รวม (ไม่นับบิลยกเลิก)'};
+  ws['J'+r]={t:'n',f:`SUMIF(M${r0}:M${r1},"<>ยกเลิก",J${r0}:J${r1})`,v:list.filter(b=>b.status==='ok').reduce((a,b)=>a+b.liters,0)};
+  ws['L'+r]={t:'n',f:`SUMIF(M${r0}:M${r1},"<>ยกเลิก",L${r0}:L${r1})`,v:list.filter(b=>b.status==='ok').reduce((a,b)=>a+b.amount,0)};
+  ws['!ref']=`A1:N${r}`;
+  ['J','K','L'].forEach(c=>{for(let i=r0;i<=r;i++){const x=ws[c+i];if(x&&x.t==='n')x.z='#,##0.00'}});
+  ws['!cols']=[6,11,7,11,22,10,10,22,10,10,9,13,10,14].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'บิล');
+  saveFile(`บิลเครดิต_${m.file}.xlsx`,XLSX.write(wb,{bookType:'xlsx',type:'array'}),e.target);
+};
+async function pdfFromEl(el,label){
+  document.body.appendChild(el);
+  try{const top0=el.getBoundingClientRect().top, brks=[...el.querySelectorAll('[data-brk]')].map(n=>n.getBoundingClientRect().bottom-top0);
+    const SC=2, cv=await html2canvas(el,{scale:SC,backgroundColor:'#ffffff'});
+    const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:'pt',format:'a4'}); const W=pdf.internal.pageSize.getWidth(), H=pdf.internal.pageSize.getHeight();
+    const k=cv.width/W, pageH=H*k, mTop=36*k, mBot=40*k, cuts=[]; let y=0;
+    while(y<cv.height-1){const avail=pageH-(y?mTop:0)-mBot; let end=y+avail;
+      if(end<cv.height){const ok=brks.map(v=>v*SC).filter(v=>v>y+20&&v<=end); end=ok.length?Math.max(...ok):end;} else end=cv.height;
+      cuts.push([y,end]); y=end;}
+    cuts.forEach(([a,b],i)=>{const h=Math.ceil(b-a), c=document.createElement('canvas'); c.width=cv.width; c.height=h; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,h); g.drawImage(cv,0,a,cv.width,h,0,0,cv.width,h);
+      if(i)pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,i?36:0,W,h/k); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${label}   ${i+1} / ${cuts.length}`,W-48,H-20,{align:'right'});});
+    return pdf.output('blob');
+  } finally { el.remove(); }
+}
+$('bfPdf').onclick=async e=>{
+  const btn=e.target; if(!window.html2canvas||!window.jspdf){toast('โหลดตัวสร้าง PDF ไม่สำเร็จ');return} if(!billList.length){toast('ไม่มีบิลในช่วงที่เลือก');return}
+  btn.disabled=true; btn.textContent='กำลังสร้าง PDF…';
+  const m=billMeta(), list=billList.slice().sort((a,b)=>a.at-b.at), ok=list.filter(b=>b.status==='ok'), allC=!$('bf_cust').value;
+  const ink='#17201d', mute='#5f6b67', line='#d9dfdc', band='#f1f5f3', acc='#0d6b5b';
+  const td=`padding:5px 4px;border-bottom:1px solid ${line};white-space:nowrap;`, th=`padding:6px 4px;background:${band};color:${mute};font-weight:600;font-size:inherit;white-space:nowrap;text-align:left;border-bottom:1px solid ${line};`, nr='text-align:right;';
+  const L=ok.reduce((a,b)=>a+b.liters,0), A=ok.reduce((a,b)=>a+b.amount,0);
+  const el=document.createElement('div');
+  el.style.cssText=`position:fixed;left:-10000px;top:0;width:794px;padding:44px 40px;background:#fff;color:${ink};font-family:"IBM Plex Sans Thai",sans-serif;font-size:11px;line-height:1.5`;
+  el.innerHTML=`<div data-brk style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${acc};padding-bottom:12px"><div><div style="font-size:20px;font-weight:700;color:${acc}">ชำนาญฤทธิ์เซอร์วิส</div><div style="font-size:15px;font-weight:600">รายงานบิลขายน้ำมันเครดิต</div></div><div style="text-align:right;color:${mute}"><div>วันที่ ${m.range}</div><div>ลูกค้า: <b style="color:${ink}">${esc(m.cust)}</b></div></div></div>
+  <div data-brk style="display:flex;gap:12px;margin:14px 0">${[['บิล',ok.length+(list.length>ok.length?` (ยกเลิก ${list.length-ok.length})`:'')],['ลิตรรวม',baht(L)],['ยอดเงินรวม (รวม VAT)',baht(A)]].map(([k,v],i)=>`<div style="flex:1;padding:10px 12px;border-radius:8px;background:${band}"><div style="color:${mute};font-size:10.5px">${k}</div><div style="font-size:${i===2?18:15}px;font-weight:700;${i===2?'color:'+acc:''}">${v}</div></div>`).join('')}</div>
+  <table style="width:100%;border-collapse:collapse;font-size:${allC?9.5:11}px"><thead><tr data-brk><th style="${th}">วันที่</th><th style="${th}">เลขบิล</th>${allC?`<th style="${th}">ลูกค้า</th>`:''}<th style="${th}">ทะเบียน</th><th style="${th}">คนขับ</th><th style="${th}${nr}">ไมล์</th><th style="${th}${nr}">ลิตร</th><th style="${th}${nr}">บาท/ล.</th><th style="${th}${nr}">บาท</th></tr></thead>
+  <tbody>${list.map(b=>{const v=b.status==='void';return `<tr data-brk style="${v?'color:#999;text-decoration:line-through':''}"><td style="${td}">${fdate(b.at)} ${ftime(b.at)}</td><td style="${td}">${esc(b.billNo)}${v?' (ยกเลิก)':''}</td>${allC?`<td style="${td}">${esc(cn(b))}</td>`:''}<td style="${td}">${esc(b.head)} / ${esc(b.trailer)}</td><td style="${td}">${esc(b.driverName)}</td><td style="${td}${nr}">${b.mileage>=0?b.mileage.toLocaleString('th-TH'):'-'}</td><td style="${td}${nr}">${b.liters.toFixed(2)}</td><td style="${td}${nr}">${baht(b.price)}</td><td style="${td}${nr}">${baht(b.amount)}</td></tr>`}).join('')}
+  <tr data-brk><td colspan="${allC?6:5}" style="padding:8px 5px;font-weight:600">รวม (ไม่นับบิลยกเลิก)</td><td style="padding:8px 5px;font-weight:600;${nr}">${baht(L)}</td><td></td><td style="padding:8px 5px;font-weight:600;${nr}">${baht(A)}</td></tr></tbody></table>
+  <div data-brk style="color:${mute};margin-top:10px">ออกรายงาน ${fdate(Date.now())} ${ftime(Date.now())} · ราคารวม VAT แล้ว · เอกสารนี้ไม่ใช่ใบกำกับภาษี</div>`;
+  try{const blob=await pdfFromEl(el,m.range); btn.textContent='ดาวน์โหลด PDF'; await saveFile(`บิลเครดิต_${m.file}.pdf`,blob,btn)}
+  catch(x){btn.disabled=false;btn.textContent='ดาวน์โหลด PDF';toast('สร้าง PDF ไม่สำเร็จ')}
+};
+function renderToday(){
+  const cv=$('bf_cust').value; $('bf_cust').innerHTML=custOpts(cv,true);
+  const f=ymdKey($('bf_from').value||'0'), t=ymdKey($('bf_to').value||'99991231'), q=$('bf_q').value.trim().toLowerCase(), nq=norm(q);
+  const list=S.sales.filter(s=>{const k=dkey(s.at);return k>=f&&k<=t&&(!cv||s.customerId===cv)&&(!q||s.billNo.toLowerCase().includes(q)||(nq&&(norm(s.head).includes(nq)||norm(s.trailer).includes(nq)))||(s.driverName||'').toLowerCase().includes(q))}).sort((a,b)=>b.at-a.at);
+  billList=list;
+  const ok=list.filter(s=>s.status==='ok');
+  $('todaySum').textContent=`${ok.length} บิล · ${baht(ok.reduce((a,s)=>a+s.liters,0))} ลิตร · ${baht(ok.reduce((a,s)=>a+s.amount,0))} บาท`+(list.length>ok.length?` · ยกเลิก ${list.length-ok.length} บิล`:'');
+  if(!list.length){$('todayList').innerHTML='<div class="empty">ไม่มีบิลในช่วงวันที่หรือเงื่อนไขที่เลือก</div>';return}
+  $('todayList').innerHTML=`<div class="tablewrap"><table><thead><tr><th>วันที่ขาย</th><th>เลขบิล</th><th>ทะเบียน</th><th>ลูกค้า</th><th>คนขับ</th><th class="num">ไมล์</th><th class="num">ลิตร</th><th class="num">บาท/ล.</th><th class="num">บาท</th><th>พนักงาน</th><th></th></tr></thead><tbody>${list.map(s=>`<tr class="${s.status==='void'?'void':''}"><td>${fdate(s.at)} ${ftime(s.at)}</td><td class="mono">${esc(s.billNo)}${s.edited?' <span class="pill s-yellow">แก้ไข</span>':''}</td><td class="mono">${esc(s.head)}</td><td>${esc(cn(s))}</td><td>${esc(s.driverName)}</td><td class="num">${s.mileage>=0?s.mileage.toLocaleString('th-TH'):'-'}</td><td class="num">${s.liters.toFixed(2)}</td><td class="num">${baht(s.price)}</td><td class="num">${baht(s.amount)}</td><td>${esc(s.staff)}</td><td class="keep">${s.status==='void'?'<span class="pill s-red">ยกเลิก</span>':`<button class="btn" data-slip="${esc(s.billNo)}">สลิป</button> ${s.paid?'<span class="pill s-green">ชำระแล้ว</span>':`<button class="btn" data-edit="${esc(s.billNo)}">แก้ไข</button> <button class="btn bad" data-void="${esc(s.billNo)}">ยกเลิก</button>`}`}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function editPanel(s){
+  const hist=(s.editHistory||[]).slice().reverse();
+  return `<div class="panel stack"><b>แก้ไขบิล ${esc(s.billNo)} · ${esc(s.head)} · ${esc(cn(s))}</b>
+  <div class="row"><label class="f" for="e_date">วันที่ขาย<input id="e_date" type="date" max="${ymd(Date.now())}" value="${ymd(s.at)}"></label>
+  <label class="f" for="e_liters">ลิตร<input id="e_liters" class="mono" type="number" step="0.01" min="0" value="${s.liters.toFixed(2)}"></label>
+  <label class="f" for="e_price">ราคา/ลิตร<input id="e_price" class="mono" type="number" step="0.01" min="0" value="${Number(s.price).toFixed(2)}"></label></div>
+  <div class="row"><label class="f" for="e_driver">ชื่อคนขับ<input id="e_driver" value="${esc(s.driverName)}"></label>
+  <label class="f" for="e_mileage">เลขไมล์<input id="e_mileage" class="mono" type="number" step="1" min="0" value="${s.mileage>=0?s.mileage:''}"></label></div>
+  <label class="f" for="e_baht">ยอดเงิน (บาท) · แก้ตรงนี้แล้วลิตรคำนวณใหม่ให้<input id="e_baht" class="big" type="number" step="0.01" min="0" value="${Number(s.amount).toFixed(2)}"></label>
+  <label class="f" for="e_reason">เหตุผลที่แก้ (บังคับ)<input id="e_reason" placeholder="เช่น คีย์ลิตรผิด ลูกค้าแจ้งราคาตกลงใหม่"></label>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="e_no">ปิด</button><button class="btn pri" id="e_yes">บันทึกการแก้ไข</button></div>
+  ${hist.length?`<div class="muted" style="font-size:13px"><b>ประวัติการแก้ไขบิลนี้</b>${hist.map(h=>`<div>${fdate(h.at)} ${ftime(h.at)} · ${esc(h.by)} · ${esc(h.changes)} · เหตุผล: ${esc(h.reason)}</div>`).join('')}</div>`:''}</div>`;
+}
+$('todayList').addEventListener('click',e=>{
+  const sl=e.target.closest('[data-slip]'); if(sl){const s=S.sales.find(x=>x.billNo===sl.dataset.slip);$('voidBox').innerHTML=slipHTML(s);return}
+  const ed=e.target.closest('[data-edit]');
+  if(ed){editTarget=ed.dataset.edit; const s=S.sales.find(x=>x.billNo===editTarget); $('voidBox').innerHTML=editPanel(s);
+    let eMode='L';
+    const calc=()=>{const P=parseFloat($('e_price').value)||0;
+      if(eMode==='B'){const B=parseFloat($('e_baht').value)||0; if(P>0)$('e_liters').value=(Math.round(B/P*100)/100).toFixed(2)}
+      else $('e_baht').value=(Math.round((parseFloat($('e_liters').value)||0)*P*100)/100).toFixed(2)};
+    $('e_liters').addEventListener('input',()=>{eMode='L';calc()}); $('e_baht').addEventListener('input',()=>{eMode='B';calc()}); $('e_price').addEventListener('input',calc);
+    $('e_no').onclick=()=>$('voidBox').innerHTML='';
+    $('e_yes').onclick=async()=>{
+      const old=S.sales.find(x=>x.billNo===editTarget); if(!old||old.paid||old.status!=='ok'){toast('บิลนี้แก้ไขไม่ได้แล้ว');return}
+      const r=$('e_reason').value.trim(); if(!r){$('e_reason').focus();return}
+      const [y,m,d]=($('e_date').value||'').split('-').map(Number); if(!y){toast('เลือกวันที่ขาย');return}
+      const od=new Date(old.at), at=Math.min(new Date(y,m-1,d,od.getHours(),od.getMinutes(),od.getSeconds()).getTime(),Date.now());
+      const L=Math.round(parseFloat($('e_liters').value)*100)/100, P=Math.round(parseFloat($('e_price').value)*100)/100, mi=parseInt($('e_mileage').value,10), dr=$('e_driver').value.trim();
+      if(!(L>0)||L>1000){toast('ลิตรต้องมากกว่า 0 และไม่เกิน 1,000');return} if(!(P>0)||P>200){toast('ใส่ราคาต่อลิตรให้ถูกต้อง');return} if(!dr){toast('ใส่ชื่อคนขับ');return} if(!(mi>=0)){toast('ใส่เลขไมล์');return}
+      const amt=eMode==='B'?Math.round(parseFloat($('e_baht').value)*100)/100:Math.round(L*P*100)/100, ch=[];
+      if(!(amt>0)){toast('ยอดเงินต้องมากกว่า 0');return}
+      if(dkey(at)!==dkey(old.at))ch.push(`วันที่ ${fdate(old.at)}→${fdate(at)}`);
+      if(L!==old.liters)ch.push(`ลิตร ${old.liters.toFixed(2)}→${L.toFixed(2)}`);
+      if(P!==old.price)ch.push(`ราคา ${baht(old.price)}→${baht(P)}`);
+      if(dr!==old.driverName)ch.push(`คนขับ ${old.driverName}→${dr}`);
+      if(mi!==old.mileage)ch.push(`ไมล์ ${old.mileage>=0?old.mileage:'-'}→${mi}`);
+      if(amt!==old.amount)ch.push(`ยอด ${baht(old.amount)}→${baht(amt)}`);
+      if(!ch.length){toast('ไม่มีข้อมูลที่เปลี่ยน');return}
+      const h={at:Date.now(),by:staffName()||'-',reason:r,changes:ch.join(', '),before:{at:old.at,liters:old.liters,price:old.price,amount:old.amount,driverName:old.driverName,mileage:old.mileage??null}};
+      $('e_yes').disabled=true;
+      try{await db.doc('sales/'+old.billNo).update({at,liters:L,price:P,amount:amt,driverName:dr,mileage:mi,backdated:!!old.backdated||dkey(at)!==dkey(old.recordedAt||old.at),edited:true,editCount:(old.editCount||0)+1,editHistory:[...(old.editHistory||[]),h]});
+        await audit('แก้ไขบิล',`${old.billNo}: ${h.changes} · เหตุผล: ${r}`); $('voidBox').innerHTML=''; toast('แก้ไขบิลแล้ว')}catch(x){$('e_yes').disabled=false;toast('แก้ไขไม่สำเร็จ ลองอีกครั้ง')}
+    };
+    $('voidBox').scrollIntoView({behavior:'smooth',block:'start'}); return}
+  const v=e.target.closest('[data-void]'); if(!v)return; voidTarget=v.dataset.void; const s=S.sales.find(x=>x.billNo===voidTarget);
+  $('voidBox').innerHTML=`<div class="panel stack"><b>ยกเลิกบิล ${esc(s.billNo)} · ${esc(s.head)} ${s.liters.toFixed(2)} ล.</b><label class="f" for="vreason">เหตุผล (บังคับ)<input id="vreason" placeholder="เช่น คีย์ลิตรผิด"></label><div class="row" style="justify-content:flex-end"><button class="btn" id="vno">ไม่ยกเลิก</button><button class="btn bad" id="vyes">ยืนยันยกเลิกบิล</button></div></div>`;
+  $('vno').onclick=()=>$('voidBox').innerHTML='';
+  $('vyes').onclick=async()=>{const r=$('vreason').value.trim(); if(!r){$('vreason').focus();return}
+    try{await db.doc('sales/'+voidTarget).update({status:'void',voidReason:r,voidAt:Date.now(),voidBy:staffName()||'-'}); await audit('ยกเลิกบิล',`${voidTarget}: ${r}`); $('voidBox').innerHTML=''; toast('ยกเลิกบิลแล้ว')}catch(x){toast('ยกเลิกไม่สำเร็จ ลองอีกครั้ง')}};
+});
+
+
+/* ---------- summary / statements ---------- */
+async function nextNo(path,prefix){return rpcNo(path.split('/')[1],prefix)}
+{const d=new Date(); $('sm_to').value=ymd(d); $('sm_from').value=ymd(new Date(d.getFullYear(),d.getMonth(),1));}
+['sm_cust','sm_from','sm_to','sm_excl','sm_dtype','sm_dval','sm_note'].forEach(i=>$(i).addEventListener('input',renderSummary));
+let smRows=[];
+const DT={perL:'บาท/ลิตร',baht:'บาท',pct:'%'};
+function discOf(type,val,liters,gross){val=Number(val)||0; const d=type==='perL'?liters*val:type==='pct'?gross*val/100:val; return Math.round(Math.min(Math.max(d,0),gross)*100)/100}
+function billRows(list,showCust){
+  return `<div class="tablewrap"><table><thead><tr><th>วันที่</th><th>เลขบิล</th>${showCust?'<th>ลูกค้า</th>':''}<th>ทะเบียนหัว / หาง</th><th>คนขับ</th><th class="num">ไมล์</th><th class="num">ลิตร</th><th class="num">บาท/ล.</th><th class="num">บาท</th><th></th></tr></thead><tbody>${list.map(s=>`<tr><td>${fdate(s.at)}</td><td class="mono">${esc(s.billNo)}</td>${showCust?`<td>${esc(cn(s))}</td>`:''}<td class="mono">${esc(s.head)} / ${esc(s.trailer)}</td><td>${esc(s.driverName)}</td><td class="num">${s.mileage>=0?s.mileage.toLocaleString('th-TH'):'-'}</td><td class="num">${s.liters.toFixed(2)}</td><td class="num">${baht(s.price)}</td><td class="num">${baht(s.amount)}</td><td class="keep">${s.paid?'<span class="pill s-green">ชำระแล้ว</span>':''}${s.statementNo?` <span class="pill s-yellow">${esc(s.statementNo)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function plateTable(list){
+  const m=new Map(); list.forEach(s=>{const k=s.head+' / '+s.trailer; const r=m.get(k)||{k,n:0,l:0,a:0,dr:s.driverName}; r.n++; r.l+=s.liters; r.a+=s.amount; m.set(k,r)});
+  const rows=[...m.values()].sort((a,b)=>b.a-a.a);
+  return `<div class="tablewrap"><table><thead><tr><th>ทะเบียน</th><th>คนขับ</th><th class="num">บิล</th><th class="num">ลิตร</th><th class="num">บาท</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="mono">${esc(r.k)}</td><td>${esc(r.dr)}</td><td class="num">${r.n}</td><td class="num">${baht(r.l)}</td><td class="num">${baht(r.a)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderSummary(){
+  const cv=$('sm_cust').value; $('sm_cust').innerHTML='<option value="">ทุกลูกค้า (ดูอย่างเดียว)</option>'+S.customers.map(c=>`<option value="${esc(c.id)}" ${c.id===cv?'selected':''}>${esc(c.name)}</option>`).join('');
+  const f=ymdKey($('sm_from').value||'0'), t=ymdKey($('sm_to').value||'99991231'), ex=$('sm_excl').checked;
+  smRows=S.sales.filter(s=>{const k=dkey(s.at);return s.status==='ok'&&k>=f&&k<=t&&(!cv||s.customerId===cv)&&(!ex||!s.statementNo)}).sort((a,b)=>a.at-b.at);
+  const L=smRows.reduce((a,s)=>a+s.liters,0), G=Math.round(smRows.reduce((a,s)=>a+s.amount,0)*100)/100;
+  $('smBody').innerHTML=smRows.length?`<div class="stack"><b>รายละเอียดบิล ${smRows.length} ใบ</b>${billRows(smRows,!cv)}<b>สรุปตามทะเบียนรถ</b>${plateTable(smRows)}</div>`:'<div class="empty">ไม่มีบิลในช่วงวันที่หรือลูกค้าที่เลือก</div>';
+  $('sm_n').textContent=smRows.length; $('sm_l').textContent=baht(L); $('sm_g').textContent=baht(G);
+  $('smDiscWrap').hidden=!cv;
+  const D=cv?discOf($('sm_dtype').value,$('sm_dval').value,L,G):0;
+  $('sm_d').textContent=D?'-'+baht(D):'0.00'; $('sm_net').textContent=baht(G-D);
+  const msg=!cv?'เลือกลูกค้า 1 รายเพื่อใส่ส่วนลดและบันทึกใบสรุปยอด':!smRows.length?'':(!ex&&smRows.some(s=>s.statementNo))?'มีบิลที่อยู่ในใบสรุปยอดอื่นแล้ว ติ๊ก "ไม่รวมบิลที่อยู่ในใบสรุปยอดอื่นแล้ว" ก่อนบันทึก':'';
+  $('sm_msg').hidden=!msg; $('sm_msg').textContent=msg;
+  $('sm_save').disabled=!db||!cv||!smRows.length||!!msg||smSaving;
+  renderSaved();
+}
+let smSaving=false;
+$('sm_save').onclick=async()=>{
+  if($('sm_save').disabled)return; smSaving=true; renderSummary();
+  const cv=$('sm_cust').value, c=custOf(cv), rows=smRows.slice();
+  const L=Math.round(rows.reduce((a,s)=>a+s.liters,0)*100)/100, G=Math.round(rows.reduce((a,s)=>a+s.amount,0)*100)/100;
+  const type=$('sm_dtype').value, val=Number($('sm_dval').value)||0, D=discOf(type,val,L,G);
+  try{
+    const no=await nextNo('counters/statement','SM');
+    await db.doc('statements/'+no).set({no,at:Date.now(),by:staffName()||'สำนักงาน',customerId:cv,customerName:c?.name||'',from:$('sm_from').value,to:$('sm_to').value,billNos:rows.map(s=>s.billNo),count:rows.length,liters:L,gross:G,discountType:type,discountValue:val,discountAmount:D,discountNote:$('sm_note').value.trim(),net:Math.round((G-D)*100)/100,status:'open'});
+    for(const s of rows){await db.doc('sales/'+s.billNo).update({statementNo:no})}
+    await audit('บันทึกใบสรุปยอด',`${no} ${c?.name}: ${rows.length} บิล ${baht(G)} ส่วนลด ${baht(D)}${val?` (${val} ${DT[type]})`:''} สุทธิ ${baht(G-D)}`);
+    $('sm_dval').value=''; $('sm_note').value=''; toast(`บันทึกใบสรุปยอด ${no} แล้ว`); smView=no;
+  }catch(x){toast('บันทึกไม่สำเร็จ ลองอีกครั้ง')}
+  smSaving=false; renderSummary();
+};
+let smView=null, dl={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return {status:'saved'}}};
+const fname=t=>`ใบสรุปยอด_${t.no}_${cn(t).replace(/[\\/:*?"<>|]/g,'')}`;
+async function saveFile(name,data,btn){
+  if(!dl)return; btn.disabled=true;
+  try{await dl.save({filename:name,data}); toast('บันทึกไฟล์แล้ว')}
+  catch(e){toast(e.code==='declined'?'ยกเลิกการดาวน์โหลด':e.code==='rate_limited'?'มีหน้าต่างดาวน์โหลดเปิดอยู่ ลองอีกครั้ง':'ดาวน์โหลดไม่สำเร็จ')}
+  btn.disabled=false;
+}
+function thd(v){return fdate(new Date(v+'T00:00'))}
+function exportXlsx(t,bills,btn){
+  if(!window.XLSX){toast('โหลดตัวสร้าง Excel ไม่สำเร็จ');return}
+  const aoa=[['ชำนาญฤทธิ์เซอร์วิส'],['ใบสรุปยอดขายน้ำมันเครดิต (ราคารวม VAT · ไม่ใช่ใบกำกับภาษี)'],['เลขที่',t.no,'','ลูกค้า',cn(t)],['ช่วงวันที่',`${thd(t.from)} – ${thd(t.to)}`,'','วันที่ออก',fdate(t.at)],[],
+    ['ลำดับ','วันที่ขาย','เลขบิล','ทะเบียนหัว','ทะเบียนหาง','คนขับ','เลขไมล์','ลิตร','บาท/ลิตร','ยอดเงิน (บาท)']];
+  const r0=aoa.length+1;
+  bills.forEach((b,i)=>aoa.push([i+1,fdate(b.at),b.billNo,b.head,b.trailer,b.driverName,b.mileage>=0?b.mileage:'',b.liters,b.price,b.amount]));
+  const r1=aoa.length; const ws=XLSX.utils.aoa_to_sheet(aoa);
+  const put=(addr,v)=>{ws[addr]=v};
+  let r=r1+2;
+  put('G'+r,{t:'s',v:'ลิตรรวม'}); put('H'+r,{t:'n',f:`SUM(H${r0}:H${r1})`,v:t.liters});
+  put('I'+r,{t:'s',v:'ยอดรวม'}); put('J'+r,{t:'n',f:`SUM(J${r0}:J${r1})`,v:t.gross}); const rg=r; r++;
+  put('I'+r,{t:'s',v:'ส่วนลด'+(t.discountValue?` (${t.discountValue} ${DT[t.discountType]||''})`:'')}); put('J'+r,{t:'n',v:t.discountAmount||0}); const rd=r; r++;
+  put('I'+r,{t:'s',v:'ยอดสุทธิ'}); put('J'+r,{t:'n',f:`J${rg}-J${rd}`,v:t.net}); r++;
+  if(t.discountNote){put('I'+r,{t:'s',v:'หมายเหตุ'}); put('J'+r,{t:'s',v:t.discountNote}); r++;}
+  ws['!ref']=`A1:J${r}`;
+  ['H','I','J'].forEach(c=>{for(let i=r0;i<=r;i++){const x=ws[c+i]; if(x&&x.t==='n')x.z='#,##0.00'}});
+  ws['!cols']=[6,12,11,11,11,24,10,10,10,14].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'สรุปยอด');
+  const plates=new Map(); bills.forEach(b=>{const k=b.head+' / '+b.trailer; const q=plates.get(k)||[k,b.driverName,0,0,0]; q[2]++; q[3]+=b.liters; q[4]+=b.amount; plates.set(k,q)});
+  const ws2=XLSX.utils.aoa_to_sheet([['ทะเบียน','คนขับ','จำนวนบิล','ลิตร','บาท'],...[...plates.values()].map(q=>[q[0],q[1],q[2],Math.round(q[3]*100)/100,Math.round(q[4]*100)/100])]);
+  ws2['!cols']=[{wch:18},{wch:24},{wch:10},{wch:12},{wch:14}]; XLSX.utils.book_append_sheet(wb,ws2,'แยกตามทะเบียน');
+  saveFile(fname(t)+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}),btn);
+}
+async function exportPdf(t,bills,btn){
+  if(!window.html2canvas||!window.jspdf){toast('โหลดตัวสร้าง PDF ไม่สำเร็จ');return}
+  btn.disabled=true; btn.textContent='กำลังสร้าง PDF…';
+  const plates=new Map(); bills.forEach(b=>{const k=b.head+' / '+b.trailer; const q=plates.get(k)||{k,d:b.driverName,n:0,l:0,a:0}; q.n++; q.l+=b.liters; q.a+=b.amount; plates.set(k,q)});
+  const pl=[...plates.values()].sort((x,y)=>x.k.localeCompare(y.k));
+  const ink='#17201d', mute='#5f6b67', line='#d9dfdc', band='#f1f5f3', acc='#0d6b5b';
+  const td=`padding:5px 6px;border-bottom:1px solid ${line};`, th=`padding:6px 6px;background:${band};color:${mute};font-weight:600;font-size:11px;text-align:left;border-bottom:1px solid ${line};`, nr='text-align:right;font-variant-numeric:tabular-nums;';
+  const disc=t.discountAmount?'-'+baht(t.discountAmount):'0.00';
+  const el=document.createElement('div');
+  el.style.cssText=`position:fixed;left:-10000px;top:0;width:794px;padding:44px 48px;background:#fff;color:${ink};font-family:"IBM Plex Sans Thai",sans-serif;font-size:12px;line-height:1.5`;
+  el.innerHTML=`
+  <div data-brk style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${acc};padding-bottom:12px">
+    <div><div style="font-size:20px;font-weight:700;color:${acc}">ชำนาญฤทธิ์เซอร์วิส</div><div style="font-size:15px;font-weight:600">ใบสรุปยอดขายน้ำมันเครดิต</div></div>
+    <div style="text-align:right;color:${mute}"><div>เลขที่ <b style="color:${ink};font-family:'IBM Plex Mono',monospace;font-size:14px">${esc(t.no)}</b></div><div>วันที่ออก ${fdate(t.at)}</div></div>
+  </div>
+  <div data-brk style="display:flex;gap:16px;margin-top:16px">
+    <div style="flex:1;padding:12px 14px;border:1px solid ${line};border-radius:8px">
+      <div style="color:${mute};font-size:11px">ลูกค้า</div><div style="font-size:15px;font-weight:600">${esc(cn(t))}</div>
+      <div style="color:${mute};margin-top:6px">บิลวันที่ ${thd(t.from)} – ${thd(t.to)}</div>
+      <div style="color:${mute}">${t.count} บิล · ${pl.length} คัน · ${baht(t.liters)} ลิตร</div>
+    </div>
+    <div style="width:290px;padding:12px 14px;border-radius:8px;background:${band}">
+      <div style="display:flex;justify-content:space-between"><span style="color:${mute}">ยอดรวม</span><span style="${nr}">${baht(t.gross)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:${mute}">ส่วนลด${t.discountValue?` (${t.discountValue} ${DT[t.discountType]||''})`:''}</span><span style="${nr}">${disc}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid ${line};margin-top:6px;padding-top:6px"><span style="font-weight:600">ยอดสุทธิ</span><span style="font-size:20px;font-weight:700;color:${acc};${nr}">${baht(t.net)}</span></div>
+      <div style="color:${mute};font-size:10.5px;margin-top:2px">ราคารวม VAT แล้ว · เอกสารนี้ไม่ใช่ใบกำกับภาษี</div>
+    </div>
+  </div>
+  ${t.discountNote?`<div data-brk style="margin-top:8px;color:${mute}">หมายเหตุส่วนลด: ${esc(t.discountNote)}</div>`:''}
+  <div data-brk style="font-weight:600;font-size:13px;margin:20px 0 6px">รายละเอียดบิล</div>
+  <table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr data-brk><th style="${th}">#</th><th style="${th}">วันที่</th><th style="${th}">เลขบิล</th><th style="${th}">ทะเบียน</th><th style="${th}">คนขับ</th><th style="${th}${nr}">ไมล์</th><th style="${th}${nr}">ลิตร</th><th style="${th}${nr}">บาท/ล.</th><th style="${th}${nr}">บาท</th></tr></thead>
+  <tbody>${bills.map((b,i)=>`<tr data-brk><td style="${td}color:${mute}">${i+1}</td><td style="${td}">${fdate(b.at)}</td><td style="${td}font-family:'IBM Plex Mono',monospace;font-size:11px">${esc(b.billNo)}</td><td style="${td}">${esc(b.head)} / ${esc(b.trailer)}</td><td style="${td}">${esc(b.driverName)}</td><td style="${td}${nr}">${b.mileage>=0?b.mileage.toLocaleString('th-TH'):'-'}</td><td style="${td}${nr}">${b.liters.toFixed(2)}</td><td style="${td}${nr}">${baht(b.price)}</td><td style="${td}${nr}">${baht(b.amount)}</td></tr>`).join('')}
+  <tr data-brk><td colspan="6" style="padding:8px;font-weight:600">รวม</td><td style="padding:8px;font-weight:600;${nr}">${baht(t.liters)}</td><td></td><td style="padding:8px;font-weight:600;${nr}">${baht(t.gross)}</td></tr></tbody></table>
+  <div data-brk style="font-weight:600;font-size:13px;margin:22px 0 6px">สรุปตามทะเบียนรถ</div>
+  <table style="width:100%;border-collapse:collapse"><thead><tr data-brk><th style="${th}">ทะเบียน</th><th style="${th}">คนขับ</th><th style="${th}${nr}">บิล</th><th style="${th}${nr}">ลิตร</th><th style="${th}${nr}">บาท</th></tr></thead>
+  <tbody>${pl.map(q=>`<tr data-brk><td style="${td}">${esc(q.k)}</td><td style="${td}">${esc(q.d)}</td><td style="${td}${nr}">${q.n}</td><td style="${td}${nr}">${baht(q.l)}</td><td style="${td}${nr}">${baht(q.a)}</td></tr>`).join('')}
+  <tr data-brk><td colspan="2" style="padding:8px;font-weight:600">รวม ${pl.length} คัน</td><td style="padding:8px;font-weight:600;${nr}">${t.count}</td><td style="padding:8px;font-weight:600;${nr}">${baht(t.liters)}</td><td style="padding:8px;font-weight:600;${nr}">${baht(t.gross)}</td></tr></tbody></table>
+  <div data-brk style="display:flex;justify-content:space-around;padding-top:64px;text-align:center;color:${mute}"><div style="width:220px;border-top:1px solid ${mute};padding-top:4px">ผู้จัดทำ</div><div style="width:220px;border-top:1px solid ${mute};padding-top:4px">ผู้รับวางบิล / วันที่</div></div>`;
+  document.body.appendChild(el);
+  try{
+    const top0=el.getBoundingClientRect().top, brks=[...el.querySelectorAll('[data-brk]')].map(n=>n.getBoundingClientRect().bottom-top0).sort((x,y)=>x-y);
+    const SC=2, cv=await html2canvas(el,{scale:SC,backgroundColor:'#ffffff'});
+    const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:'pt',format:'a4'}); const W=pdf.internal.pageSize.getWidth(), H=pdf.internal.pageSize.getHeight();
+    const k=cv.width/W, pageH=H*k, mTop=36*k, mBot=40*k, cuts=[]; let y=0;
+    while(y<cv.height-1){const avail=pageH-(y?mTop:0)-mBot; let end=y+avail;
+      if(end<cv.height){const ok=brks.map(v=>v*SC).filter(v=>v>y+20&&v<=end); end=ok.length?ok[ok.length-1]:end;} else end=cv.height;
+      cuts.push([y,end]); y=end;}
+    cuts.forEach(([a,b],i)=>{const h=Math.ceil(b-a), c=document.createElement('canvas'); c.width=cv.width; c.height=h; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,h); g.drawImage(cv,0,a,cv.width,h,0,0,cv.width,h);
+      if(i)pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,i?36:0,W,h/k);
+      pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${t.no}   ${i+1} / ${cuts.length}`,W-48,H-20,{align:'right'});});
+    el.remove(); btn.textContent='ดาวน์โหลด PDF';
+    await saveFile(fname(t)+'.pdf',pdf.output('blob'),btn);
+  }catch(e){el.remove(); btn.disabled=false; btn.textContent='ดาวน์โหลด PDF'; toast('สร้าง PDF ไม่สำเร็จ')}
+}
+const SS={open:['s-yellow','รอชำระ'],paid:['s-green','ชำระแล้ว'],cancelled:['s-red','ยกเลิก']};
+function renderSaved(){
+  const cv=$('sm_cust').value, list=S.statements.filter(t=>!cv||t.customerId===cv);
+  $('smSaved').innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ช่วงวันที่</th><th class="num">บิล</th><th class="num">ยอดรวม</th><th class="num">ส่วนลด</th><th class="num">สุทธิ</th><th>สถานะ</th><th></th></tr></thead><tbody>${list.map(t=>`<tr class="${t.status==='cancelled'?'void':''}"><td class="mono">${esc(t.no)}</td><td>${esc(cn(t))}</td><td>${t.from?fdate(new Date(t.from+'T00:00')):''} – ${t.to?fdate(new Date(t.to+'T00:00')):''}</td><td class="num">${t.count}</td><td class="num">${baht(t.gross)}</td><td class="num">${baht(t.discountAmount)}</td><td class="num">${baht(t.net)}</td><td class="keep"><span class="pill ${SS[t.status]?.[0]||''}">${SS[t.status]?.[1]||esc(t.status)}</span></td><td class="keep"><button class="btn" data-smv="${esc(t.no)}">ดู</button>${t.status==='open'?` <button class="btn bad" data-smc="${esc(t.no)}">ยกเลิก</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีใบสรุปยอด</div>';
+  const t=smView&&S.statements.find(x=>x.no===smView);
+  if(!t){$('smView').innerHTML='';return}
+  const bills=t.billNos.map(n=>S.sales.find(s=>s.billNo===n)).filter(Boolean);
+  $('smView').innerHTML=`<div class="panel stack"><div class="custhead"><div><b style="font-size:16px">ใบสรุปยอด ${esc(t.no)}</b><div class="muted" style="font-size:13px">${esc(cn(t))} · บิลวันที่ ${fdate(new Date(t.from+'T00:00'))} – ${fdate(new Date(t.to+'T00:00'))} · บันทึกโดย ${esc(t.by)} ${fdate(t.at)}</div></div><span class="pill ${SS[t.status]?.[0]||''}">${SS[t.status]?.[1]||''}</span></div>
+  ${billRows(bills,false)}${plateTable(bills)}
+  <dl class="kv" style="margin:0"><dt>จำนวนบิล</dt><dd class="mono">${t.count}</dd><dt>ลิตรรวม</dt><dd class="mono">${baht(t.liters)}</dd><dt>ยอดรวมก่อนส่วนลด</dt><dd class="mono">${baht(t.gross)}</dd><dt>ส่วนลด${t.discountValue?` (${t.discountValue} ${DT[t.discountType]||''})`:''}</dt><dd class="mono">${t.discountAmount?'-'+baht(t.discountAmount):'0.00'}</dd>${t.discountNote?`<dt>หมายเหตุ</dt><dd>${esc(t.discountNote)}</dd>`:''}</dl>
+  <div class="total"><span class="muted">ยอดสุทธิ (รวม VAT)</span><b>${baht(t.net)}</b></div>
+  <div data-smconfirm></div><div class="row" style="justify-content:flex-end"><button class="btn" id="smClose">ปิด</button>${dl?`<button class="btn" id="smXlsx">ดาวน์โหลด Excel</button><button class="btn pri" id="smPdf">ดาวน์โหลด PDF</button>`:''}</div></div>`;
+  $('smClose').onclick=()=>{smView=null;renderSaved()};
+  if(dl){$('smXlsx').onclick=e=>exportXlsx(t,bills,e.target); $('smPdf').onclick=e=>exportPdf(t,bills,e.target);}
+}
+$('smSaved').addEventListener('click',async e=>{
+  const v=e.target.closest('[data-smv]'); if(v){smView=v.dataset.smv; renderSaved(); $('smView').scrollIntoView({behavior:'smooth',block:'start'}); return}
+  const c=e.target.closest('[data-smc]'); if(!c)return; const no=c.dataset.smc;
+  if(c.dataset.sure!=='1'){c.dataset.sure='1'; c.textContent='กดอีกครั้งเพื่อยืนยันยกเลิก'; return}
+  c.disabled=true; const t=S.statements.find(x=>x.no===no);
+  try{await db.doc('statements/'+no).update({status:'cancelled',cancelledAt:Date.now(),cancelledBy:staffName()||'-'});
+    for(const n of t.billNos){const s=S.sales.find(x=>x.billNo===n); if(s&&s.statementNo===no)await db.doc('sales/'+n).update({statementNo:null})}
+    await audit('ยกเลิกใบสรุปยอด',`${no} ${cn(t)}`); toast('ยกเลิกใบสรุปยอดแล้ว บิลกลับมาสรุปใหม่ได้')}catch(x){toast('ยกเลิกไม่สำเร็จ')}
+});
+
+/* ---------- customers ---------- */
+const openDet=new Set(), payRange={}, payView=new Set();
+function payHistHTML(id){
+  const list=S.payments.filter(x=>x.customerId===id);
+  if(!list.length)return '<div class="empty" style="padding:12px">ยังไม่มีประวัติการตัดยอด</div>';
+  return list.map(pm=>{const v=pm.status==='cancelled', open=payView.has(pm.no); const bills=open?pm.billNos.map(n=>S.sales.find(x=>x.billNo===n)).filter(Boolean):[];
+    return `<div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;${v?'opacity:.6':''}">
+    <div class="custhead"><div><b class="mono">${esc(pm.no)}</b> <span class="muted" style="font-size:13px">ตัดยอด ${fdate(pm.at)} ${ftime(pm.at)} · โดย ${esc(pm.by)}</span><div style="font-size:13px">บิลวันที่ ${thd(pm.from)} – ${thd(pm.to)} · ${pm.count} บิล · ${baht(pm.liters)} ลิตร</div></div>
+    <div style="text-align:right"><div class="mono" style="font-weight:700;font-size:16px">${baht(pm.net)}</div><div class="muted" style="font-size:12px">ยอด ${baht(pm.gross)}${pm.discount?` · ส่วนลด ${baht(pm.discount)}`:''}</div>${v?'<span class="pill s-red">ยกเลิกแล้ว</span>':''}</div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" data-act="payView" data-no="${esc(pm.no)}">${open?'ซ่อนบิล':'ดูบิล'}</button>${v?'':`<button class="btn bad" data-act="payUndo" data-no="${esc(pm.no)}">ยกเลิกการตัดยอด</button>`}</div>
+    ${open?`<div style="margin-top:8px">${billRows(bills,false)}</div>`:''}</div>`}).join('');
+}
+$('custList').addEventListener('toggle',e=>{const d=e.target; if(!d.dataset||!d.dataset.det)return; d.open?openDet.add(d.dataset.det):openDet.delete(d.dataset.det)},true);
+function payRangeOf(id){
+  if(!payRange[id]){const un=S.sales.filter(x=>x.customerId===id&&x.status==='ok'&&!x.paid); payRange[id]={from:ymd(un.length?Math.min(...un.map(x=>x.at)):Date.now()),to:ymd(Date.now())}}
+  return payRange[id];
+}
+function payCalc(id){
+  const pr=payRangeOf(id), f=ymdKey(pr.from||'0'), t=ymdKey(pr.to||'99991231');
+  const bills=S.sales.filter(x=>x.customerId===id&&x.status==='ok'&&!x.paid&&dkey(x.at)>=f&&dkey(x.at)<=t).sort((a,b)=>a.at-b.at);
+  const set=new Set(bills.map(x=>x.billNo));
+  const stmts=S.statements.filter(st=>st.customerId===id&&st.status==='open'&&st.billNos.every(n=>{const x=S.sales.find(y=>y.billNo===n);return !x||x.status!=='ok'||x.paid||set.has(n)}));
+  const gross=Math.round(bills.reduce((a,x)=>a+x.amount,0)*100)/100, disc=Math.round(stmts.reduce((a,st)=>a+(st.discountAmount||0),0)*100)/100;
+  return {bills,stmts,gross,disc,net:Math.round((gross-disc)*100)/100,liters:bills.reduce((a,x)=>a+x.liters,0)};
+}
+function payInfoHTML(id){
+  const pc=payCalc(id);
+  if(!pc.bills.length)return '<div class="empty" style="padding:12px">ไม่มีบิลค้างในช่วงวันที่นี้</div>';
+  return `<dl class="kv" style="margin:0"><dt>บิลค้างในช่วงนี้</dt><dd class="mono">${pc.bills.length} บิล</dd><dt>ลิตรรวม</dt><dd class="mono">${baht(pc.liters)}</dd><dt>ยอดรวม</dt><dd class="mono">${baht(pc.gross)}</dd>${pc.disc?`<dt>ส่วนลดจากใบสรุปยอด ${pc.stmts.map(st=>esc(st.no)).join(', ')}</dt><dd class="mono">-${baht(pc.disc)}</dd>`:''}</dl>
+  <div class="total"><span class="muted">ยอดที่ต้องรับ</span><b style="font-size:22px">${baht(pc.net)}</b></div>
+  <details style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:13px">ดูรายการบิล</summary><div style="margin-top:8px">${billRows(pc.bills,false)}</div></details>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" data-act="clear">ตัดยอดบิลช่วงนี้</button></div>`;
+}
+$('custList').addEventListener('input',e=>{const i=e.target; if(!i.matches('[data-pf],[data-pt]'))return; const card=i.closest('[data-c]'), id=card.dataset.c, pr=payRangeOf(id);
+  if(i.matches('[data-pf]'))pr.from=i.value; else pr.to=i.value; card.querySelector('[data-pinfo]').innerHTML=payInfoHTML(id); card.querySelector('[data-confirm]').innerHTML='';});
+
+function renderCustomers(){
+  const order={red:0,yellow:1,green:2};
+  const list=S.customers.map(c=>({c,s:status(c.id)})).sort((a,b)=>order[a.s.st]-order[b.s.st]||b.s.out-a.s.out);
+  if(!list.length){$('custList').innerHTML='<div class="empty">ยังไม่มีลูกค้าเครดิต เพิ่มได้จากฟอร์มด้านล่าง</div>';return}
+  $('custList').innerHTML=list.map(({c,s})=>{const pct=Math.min(100,s.out/s.lim*100); const nv=S.vehicles.filter(v=>v.customerId===c.id).length;
+    return `<div class="panel card-cust s-${s.st}" data-c="${esc(c.id)}"><div class="custhead"><div><b style="font-size:16px">${esc(c.name)}</b><div class="muted" style="font-size:13px">รถ ${nv} คัน · บิลค้าง ${s.count} ใบ${s.oldest?` · บิลค้างแรก ${fdate(s.oldest)} (วันที่ ${s.day} ของรอบ ${s.cyc} วัน)`:''}</div></div>${pill(s.st)}</div>
+    <div class="meter s-${s.st}"><i style="width:${pct}%"></i></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>ค้าง <b class="mono" style="color:var(--ink)">${baht(s.out)}</b> บาท</span><span>วงเงิน <span class="mono">${baht(s.lim)}</span></span></div>
+    <details style="margin-top:10px" data-det="${esc(c.id)}" ${openDet.has(c.id)?'open':''}><summary class="muted" style="cursor:pointer;font-size:13px">แก้ชื่อ / ตั้งวงเงิน / ตัดยอดบิล</summary><div class="stack" style="margin-top:10px">
+      <div class="row"><label class="f">ชื่อลูกค้า<input data-name value="${esc(c.name)}"></label><button class="btn" data-act="saveName">บันทึกชื่อ</button></div>
+      <div class="row"><label class="f">วงเงิน (บาท)<input type="number" data-f="limit" value="${c.limit||300000}"></label><label class="f">รอบเคลียร์ (วัน)<input type="number" data-f="cycleDays" value="${c.cycleDays||7}"></label><label class="f">เตือนที่ % วงเงิน<input type="number" data-f="warnPct" value="${c.warnPct||80}"></label><button class="btn" data-act="saveLimit">บันทึก</button></div>
+      <div class="stack" style="border-top:1px dashed var(--line);padding-top:12px;gap:10px"><b style="font-size:14px">ตัดยอดบิลตามช่วงวันที่</b>
+      <div class="row"><label class="f">ตั้งแต่วันที่<input type="date" data-pf value="${payRangeOf(c.id).from}"></label><label class="f">ถึงวันที่<input type="date" data-pt value="${payRangeOf(c.id).to}"></label></div>
+      <div data-pinfo>${payInfoHTML(c.id)}</div></div>
+      <div class="stack" style="border-top:1px dashed var(--line);padding-top:12px;gap:10px"><b style="font-size:14px">ประวัติการตัดยอดบิล</b>${payHistHTML(c.id)}</div>
+      <div data-confirm></div></div></details></div>`}).join('');
+}
+$('custList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return; const card=b.closest('[data-c]'); const id=card.dataset.c; const c=custOf(id);
+  if(b.dataset.act==='saveName'){const nn=card.querySelector('[data-name]').value.trim(); if(!nn){toast('ใส่ชื่อลูกค้า');return} if(nn===c.name)return;
+    if(S.customers.some(x=>x.id!==id&&x.name.trim()===nn)){toast('มีลูกค้าชื่อนี้แล้ว');return}
+    try{await db.doc('customers/'+id).update({name:nn});await audit('แก้ชื่อลูกค้า',`${c.name} → ${nn}`);toast('แก้ชื่อลูกค้าแล้ว')}catch(x){toast('แก้ชื่อไม่สำเร็จ')}}
+  if(b.dataset.act==='saveLimit'){const v={};card.querySelectorAll('[data-f]').forEach(i=>v[i.dataset.f]=Number(i.value)||0);
+    if(v.limit<=0||v.cycleDays<=0){toast('วงเงินและรอบต้องมากกว่า 0');return}
+    try{await db.doc('customers/'+id).update(v);await audit('เปลี่ยนวงเงิน/รอบ',`${c.name}: วงเงิน ${baht(c.limit)}→${baht(v.limit)}, รอบ ${c.cycleDays}→${v.cycleDays} วัน, เตือน ${c.warnPct||80}→${v.warnPct}%`);toast('บันทึกแล้ว')}catch(x){toast('บันทึกไม่สำเร็จ')}}
+  if(b.dataset.act==='clear'){const pc=payCalc(id), pr=payRangeOf(id); const box=card.querySelector('[data-confirm]');
+    box.innerHTML=`<div class="alert warn">ยืนยันตัดยอด ${pc.bills.length} บิล วันที่ ${thd(pr.from)} – ${thd(pr.to)} รับเงิน ${baht(pc.net)} บาท จาก ${esc(c.name)}? <button class="btn" data-act="clearYes" style="margin-left:8px">ยืนยันตัดยอด</button></div>`;}
+  if(b.dataset.act==='clearYes'){b.disabled=true; const pc=payCalc(id), pr=payRangeOf(id);
+    try{const now=Date.now(), no=await nextNo('counters/payment','RC');
+      await db.doc('payments/'+no).set({no,at:now,by:staffName()||'สำนักงาน',customerId:id,customerName:c.name,from:pr.from,to:pr.to,billNos:pc.bills.map(x=>x.billNo),count:pc.bills.length,liters:Math.round(pc.liters*100)/100,gross:pc.gross,discount:pc.disc,statementNos:pc.stmts.map(t=>t.no),net:pc.net,status:'ok'});
+      for(const x of pc.bills){await db.doc('sales/'+x.billNo).update({paid:true,paidAt:now,paymentNo:no})}
+      for(const t of pc.stmts){await db.doc('statements/'+t.no).update({status:'paid',paidAt:now,paymentNo:no})}
+      await audit('ตัดยอดบิล',`${no} ${c.name}: วันที่ ${thd(pr.from)} – ${thd(pr.to)} · ${pc.bills.length} บิล ยอด ${baht(pc.gross)}${pc.disc?` ส่วนลด ${baht(pc.disc)}`:''} รับ ${baht(pc.net)} บาท`);
+      delete payRange[id]; payView.add(no); toast(`ตัดยอดแล้ว เลขที่ ${no}`)}catch(x){toast('ตัดยอดไม่ครบ ลองอีกครั้ง')}}
+  if(b.dataset.act==='payView'){const no=b.dataset.no; payView.has(no)?payView.delete(no):payView.add(no); renderCustomers()}
+  if(b.dataset.act==='payUndo'){const no=b.dataset.no; if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อยืนยัน';return}
+    b.disabled=true; const pm=S.payments.find(x=>x.no===no);
+    try{await db.doc('payments/'+no).update({status:'cancelled',cancelledAt:Date.now(),cancelledBy:staffName()||'-'});
+      for(const n of pm.billNos){const x=S.sales.find(y=>y.billNo===n); if(x&&x.paymentNo===no)await db.doc('sales/'+n).update({paid:false,paidAt:null,paymentNo:null})}
+      for(const n of pm.statementNos||[]){const t=S.statements.find(y=>y.no===n); if(t&&t.paymentNo===no)await db.doc('statements/'+n).update({status:'open',paidAt:null,paymentNo:null})}
+      await audit('ยกเลิกการตัดยอด',`${no} ${c.name}: ${pm.count} บิล กลับเป็นค้างชำระ`); toast('ยกเลิกการตัดยอดแล้ว บิลกลับเป็นค้างชำระ')}catch(x){toast('ยกเลิกไม่สำเร็จ')}}
+});
+$('nc_add').onclick=async()=>{const n=$('nc_name').value.trim(); if(!n){$('nc_name').focus();return}
+  try{const r=await db.collection('customers').add({name:n,limit:Number($('nc_limit').value)||300000,cycleDays:Number($('nc_days').value)||7,warnPct:80,active:true});
+  await audit('เพิ่มลูกค้า',n); $('nc_name').value=''; toast('เพิ่มลูกค้าแล้ว')}catch(x){toast('เพิ่มไม่สำเร็จ')}};
+
+/* ---------- vehicles ---------- */
+function custOpts(selId,all){return (all?'<option value="">ทุกลูกค้า</option>':'')+S.customers.map(c=>`<option value="${esc(c.id)}" ${c.id===selId?'selected':''}>${esc(c.name)}</option>`).join('')}
+function renderVehicles(){
+  const vcv=$('vc').value; $('vc').innerHTML=custOpts(vcv,true);
+  if(!editingVeh){const fv=$('vf_cust').value; $('vf_cust').innerHTML=custOpts(fv||S.customers[0]?.id)}
+  const q=$('vq').value.trim().toLowerCase(), nq=norm(q);
+  const list=S.vehicles.filter(v=>(!vcv||v.customerId===vcv)&&(!q||norm(v.head).includes(nq)&&nq||norm(v.trailer).includes(nq)&&nq||(v.driverName||'').toLowerCase().includes(q)||(v.nickname||'').toLowerCase().includes(q))).sort((a,b)=>a.head.localeCompare(b.head));
+  $('vehSum').textContent=`ทั้งหมด ${S.vehicles.length} คัน · คนขับประจำขึ้นอัตโนมัติตอนขาย เปลี่ยนได้หน้างาน`;
+  if(!S.vehicles.length){$('vehTable').innerHTML='<div class="empty">ยังไม่มีรถในระบบ เพิ่มรถจากฟอร์มด้านล่าง</div>';return}
+  $('vehTable').innerHTML=`<div class="tablewrap"><table><thead><tr><th>ทะเบียนหัว</th><th>หาง</th><th>ลูกค้า</th><th>คนขับประจำ</th><th>ชื่อเล่น</th><th>เบอร์โทร</th><th></th></tr></thead><tbody>${list.map(v=>`<tr><td class="mono">${esc(v.head)}</td><td class="mono">${esc(v.trailer)}</td><td>${esc(custOf(v.customerId)?.name||'-')}</td><td>${esc(v.driverName)}</td><td>${esc(v.nickname)}</td><td class="mono">${esc(v.phone)}</td><td><button class="btn" data-edit="${esc(v.id)}">แก้ไข</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+['vq','vc'].forEach(i=>$(i).addEventListener('input',renderVehicles));
+$('vehTable').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const v=S.vehicles.find(x=>x.id===b.dataset.edit);editingVeh=v.id;
+  $('vf_title').textContent='แก้ไขรถ '+v.head; $('vf_head').value=v.head;$('vf_trailer').value=v.trailer;$('vf_cust').innerHTML=custOpts(v.customerId);$('vf_driver').value=v.driverName||'';$('vf_nick').value=v.nickname||'';$('vf_phone').value=v.phone||'';$('vf_cancel').hidden=false;$('vehForm').scrollIntoView({behavior:'smooth',block:'center'})});
+function resetVehForm(){editingVeh=null;$('vf_title').textContent='เพิ่มรถ';['vf_head','vf_trailer','vf_driver','vf_nick','vf_phone'].forEach(i=>$(i).value='');$('vf_cancel').hidden=true;renderVehicles()}
+$('vf_cancel').onclick=resetVehForm;
+$('vf_save').onclick=async()=>{const v={head:$('vf_head').value.trim(),trailer:$('vf_trailer').value.trim(),customerId:$('vf_cust').value,driverName:$('vf_driver').value.trim(),nickname:$('vf_nick').value.trim(),phone:$('vf_phone').value.trim(),active:true};
+  if(!v.head||!v.customerId){toast('ใส่ทะเบียนหัวและเลือกลูกค้า');return}
+  const dupe=S.vehicles.find(x=>x.id!==editingVeh&&norm(x.head)===norm(v.head)); if(dupe){toast('ทะเบียน '+v.head+' มีในระบบแล้ว');return}
+  try{ if(editingVeh){const old=S.vehicles.find(x=>x.id===editingVeh);await db.doc('vehicles/'+editingVeh).set(v);await audit('แก้ไขรถ',`${old.head}: คนขับ ${old.driverName}→${v.driverName}`)}
+    else{await db.collection('vehicles').add(v);await audit('เพิ่มรถ',`${v.head}/${v.trailer} ${custOf(v.customerId)?.name}`)}
+    toast('บันทึกรถแล้ว'); resetVehForm()}catch(x){toast('บันทึกไม่สำเร็จ')}};
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  const h=[...S.prices].sort((a,b)=>b.effectiveAt-a.effectiveAt).slice(0,10);
+  $('priceHist').innerHTML=h.length?`<div class="tablewrap"><table><thead><tr><th>มีผลตั้งแต่</th><th class="num">บาท/ลิตร</th><th>ผู้ตั้ง</th></tr></thead><tbody>${h.map(p=>`<tr><td>${fdate(p.effectiveAt)} ${ftime(p.effectiveAt)}${p===curPrice()?' <span class="pill s-green">ใช้อยู่</span>':p.effectiveAt>Date.now()?' <span class="pill s-yellow">รอมีผล</span>':''}</td><td class="num">${baht(p.price)}</td><td>${esc(p.by)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่ได้ตั้งราคา ใส่ราคาวันนี้เพื่อเริ่มขาย</div>';
+  const st=S.staff.filter(s=>s.active!==false);
+  $('staffList').innerHTML=st.length?st.map(s=>`<div class="row" style="align-items:center"><span>${esc(s.name)}</span><button class="btn" data-off="${esc(s.id)}">นำออก</button></div>`).join(''):'<div class="empty">ยังไม่มีชื่อพนักงาน เพิ่มชื่อเพื่อเลือกตอนขาย</div>';
+}
+const pad=n=>String(n).padStart(2,'0');
+function resetPriceWhen(){const d=new Date();$('np_date').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;$('np_time').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`}
+resetPriceWhen();
+$('np_save').onclick=async()=>{const p=Math.round(parseFloat($('np').value)*100)/100; if(!(p>0)||p>200){toast('ใส่ราคาให้ถูกต้อง');return}
+  const [y,m,d]=($('np_date').value||'').split('-').map(Number), [hh,mm]=($('np_time').value||'00:00').split(':').map(Number);
+  if(!y){toast('เลือกวันที่มีผล');return}
+  const at=new Date(y,m-1,d,hh||0,mm||0).getTime();
+  const old=curPrice(); try{await db.collection('prices').add({price:p,effectiveAt:at,setAt:Date.now(),by:staffName()||'สำนักงาน'});await audit('เปลี่ยนราคา',`ดีเซล B7 ${old?baht(old.price):'-'} → ${baht(p)} มีผล ${fdate(at)} ${ftime(at)}`);$('np').value='';resetPriceWhen();toast(at>Date.now()?'ตั้งราคาล่วงหน้าแล้ว':'ตั้งราคาแล้ว')}catch(x){toast('ตั้งราคาไม่สำเร็จ')}};
+$('ns_add').onclick=async()=>{const n=$('ns').value.trim(); if(!n)return; try{await db.collection('staff').add({name:n,active:true});await audit('เพิ่มพนักงาน',n);$('ns').value=''}catch(x){toast('เพิ่มไม่สำเร็จ')}};
+$('staffList').addEventListener('click',async e=>{const b=e.target.closest('[data-off]');if(!b)return;const s=S.staff.find(x=>x.id===b.dataset.off);try{await db.doc('staff/'+s.id).update({active:false});await audit('นำพนักงานออก',s.name)}catch(x){}});
+
+function renderAudit(){
+  const l=[...S.audit].sort((a,b)=>b.at-a.at).slice(0,200);
+  $('auditList').innerHTML=l.length?`<div class="tablewrap"><table><thead><tr><th>เวลา</th><th>พนักงาน</th><th>การกระทำ</th><th>รายละเอียด</th></tr></thead><tbody>${l.map(a=>`<tr><td>${fdate(a.at)} ${ftime(a.at)}</td><td>${esc(a.staff)}</td><td>${esc(a.action)}</td><td style="white-space:normal;min-width:240px">${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีประวัติ</div>';
+}
+
+function renderAll(){renderSummary();renderStaffSel();renderHits();renderCust();updateForm();renderToday();renderCustomers();renderVehicles();renderSettings();renderAudit()}
+renderAll();
+
+/* ---------- data (Supabase) ---------- */
+// แปลงชื่อฟิลด์ในแอป <-> คอลัมน์ในฐานข้อมูล · ms = เวลาแบบมิลลิวินาที
+const MAP={
+  customers:{table:'customers',pk:'id',order:['created_at',true],f:{id:'id',name:'name',limit:['credit_limit','n'],cycleDays:'cycle_days',warnPct:'warn_pct',active:'active'}},
+  vehicles:{table:'vehicles',pk:'id',order:['head',true],f:{id:'id',head:'head',trailer:'trailer',customerId:'customer_id',driverName:'driver_name',nickname:'nickname',phone:'phone',active:'active'}},
+  staff:{table:'staff',pk:'id',order:['created_at',true],f:{id:'id',name:'name',active:'active'}},
+  prices:{table:'prices',pk:'id',order:['effective_at',false],limit:50,f:{id:'id',price:['price','n'],effectiveAt:['effective_at','ms'],setAt:['set_at','ms'],by:'set_by'}},
+  sales:{table:'sales',pk:'bill_no',order:['sold_at',false],limit:1000,f:{billNo:'bill_no',at:['sold_at','ms'],recordedAt:['recorded_at','ms'],backdated:'backdated',postedPrice:['posted_price','n'],customerId:'customer_id',customerName:'customer_name',vehicleId:'vehicle_id',head:'head',trailer:'trailer',driverName:'driver_name',mileage:'mileage',staff:'staff',product:'product',liters:['liters','n'],price:['price','n'],amount:['amount','n'],status:'status',voidReason:'void_reason',voidAt:['void_at','ms'],voidBy:'void_by',paid:'paid',paidAt:['paid_at','ms'],paymentNo:'payment_no',statementNo:'statement_no',statusAtSale:'status_at_sale',overRedConfirmed:'over_red_confirmed',edited:'edited',editCount:'edit_count',editHistory:'edit_history'}},
+  statements:{table:'statements',pk:'no',order:['created_at',false],limit:300,f:{no:'no',at:['created_at','ms'],by:'created_by',customerId:'customer_id',customerName:'customer_name',from:'date_from',to:'date_to',billNos:'bill_nos',count:'bill_count',liters:['liters','n'],gross:['gross','n'],discountType:'discount_type',discountValue:['discount_value','n'],discountAmount:['discount_amount','n'],discountNote:'discount_note',net:['net','n'],status:'status',paidAt:['paid_at','ms'],paymentNo:'payment_no',cancelledAt:['cancelled_at','ms'],cancelledBy:'cancelled_by'}},
+  payments:{table:'payments',pk:'no',order:['created_at',false],limit:500,f:{no:'no',at:['created_at','ms'],by:'created_by',customerId:'customer_id',customerName:'customer_name',from:'date_from',to:'date_to',billNos:'bill_nos',count:'bill_count',liters:['liters','n'],gross:['gross','n'],discount:['discount','n'],statementNos:'statement_nos',net:['net','n'],status:'status',cancelledAt:['cancelled_at','ms'],cancelledBy:'cancelled_by'}},
+  audit:{table:'audit_log',pk:'id',order:['at',false],limit:200,f:{id:'id',at:['at','ms'],staff:'staff',action:'action',detail:'detail'}}
+};
+const TABLE2NAME=Object.fromEntries(Object.entries(MAP).map(([k,v])=>[v.table,k]));
+const colOf=v=>Array.isArray(v)?v:[v,''];
+function toRow(name,obj){const m=MAP[name],r={};for(const[k,v]of Object.entries(obj)){const spec=m.f[k];if(!spec)continue;const[c,t]=colOf(spec);r[c]=v==null?null:t==='ms'?new Date(v).toISOString():v}return r}
+function fromRow(name,row){const m=MAP[name],o={};for(const[k,spec]of Object.entries(m.f)){const[c,t]=colOf(spec);let v=row[c];if(v!=null){if(t==='ms')v=Date.parse(v);else if(t==='n')v=Number(v)}o[k]=v}
+  o.id=String(row[m.pk]);if(name==='sales'&&o.mileage==null)delete o.mileage;return o}
+
+const sb=window.supabase.createClient(window.APP_CONFIG.SUPABASE_URL,window.APP_CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const fail=e=>{const x=new Error(e.message||'error');x.code=e.code;throw x};
+async function load(name){const m=MAP[name];let q=sb.from(m.table).select('*').order(m.order[0],{ascending:m.order[1]});if(m.limit)q=q.limit(m.limit);
+  const{data,error}=await q;if(error)fail(error);S[name]=data.map(r=>fromRow(name,r))}
+const pending={};let pendingT=null;
+function reload(name){pending[name]=1;clearTimeout(pendingT);pendingT=setTimeout(async()=>{const names=Object.keys(pending);for(const n of names)delete pending[n];
+  try{await Promise.all(names.map(load));renderAll();$('offline').hidden=true}catch(e){$('offline').hidden=false;$('offline').textContent='โหลดข้อมูลไม่สำเร็จ กำลังลองใหม่…';setTimeout(()=>names.forEach(reload),5000)}},150)}
+async function rpcNo(counter,prefix){const{data,error}=await sb.rpc('next_no',{p_name:counter,p_prefix:prefix});if(error)fail(error);return data}
+
+// รูปแบบการเรียกเดิมของแอป: db.collection(x).add / db.doc('x/id').set|update
+db={
+  collection(name){return{
+    doc(id){return db.doc(name+'/'+id)},
+    async add(data){const{error}=await sb.from(MAP[name].table).insert(toRow(name,data));if(error)fail(error);reload(name)}
+  }},
+  doc(path){const[name,id]=path.split('/'),m=MAP[name];return{
+    async set(data){const row=toRow(name,data);row[m.pk]=id;const{error}=await sb.from(m.table).upsert(row);if(error)fail(error);reload(name)},
+    async update(data){const{error}=await sb.from(m.table).update(toRow(name,data)).eq(m.pk,id);if(error)fail(error);reload(name)}
+  }}
+};
+
+let started=false;
+async function startApp(session){
+  $('loginView').hidden=true;$('appView').hidden=false;me=session.user.id;
+  if(started)return;started=true;
+  $('offline').hidden=false;$('offline').textContent='กำลังโหลดข้อมูล…';
+  try{
+    const{data:mem}=await sb.from('members').select('user_id').eq('user_id',session.user.id).maybeSingle();
+    if(!mem){$('offline').textContent='บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งาน ให้เจ้าของเพิ่มบัญชีนี้เป็นสมาชิกก่อน';return}
+    await Promise.all(Object.keys(MAP).map(load));$('offline').hidden=true;renderAll();
+    sb.channel('pos').on('postgres_changes',{event:'*',schema:'public'},p=>{const n=TABLE2NAME[p.table];if(n)reload(n)}).subscribe();
+    setInterval(()=>Object.keys(MAP).forEach(reload),60000);
+  }catch(e){$('offline').hidden=false;$('offline').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)}
+}
+function showLogin(){$('appView').hidden=true;$('loginView').hidden=false;$('lg_email').focus()}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('lg_btn');btn.disabled=true;$('lg_msg').hidden=true;
+  const{data,error}=await sb.auth.signInWithPassword({email:$('lg_email').value.trim(),password:$('lg_pass').value});
+  btn.disabled=false;if(error){$('lg_msg').hidden=false;$('lg_msg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
+  $('lg_pass').value='';startApp(data.session)});
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+sb.auth.getSession().then(({data})=>data.session?startApp(data.session):showLogin());
+
+</script>
+
+
+</body>
+</html>
