@@ -294,6 +294,12 @@ tr.void td.keep{text-decoration:none}
   <!-- audit -->
   <section data-pane="audit" class="stack" hidden>
     <div><h2>ประวัติการแก้ไข</h2><p class="sub">ทุกการขาย ยกเลิก เปลี่ยนราคา เปลี่ยนวงเงิน และการขายขณะเกินเงื่อนไข · ลบไม่ได้</p></div>
+    <div class="panel stack" id="importPanel" hidden>
+      <b>นำเข้าข้อมูลจากระบบเดิม</b>
+      <p class="sub" style="margin:0">เลือกไฟล์ที่ส่งออกจากระบบเดิม (chamnanrit-export-….json) แล้วกดนำเข้า นำเข้าซ้ำได้ ข้อมูลไม่ซ้ำ เลขบิล CR / SM / RC จะต่อจากเลขเดิมให้อัตโนมัติ</p>
+      <div class="row"><label class="f" for="impFile">ไฟล์ข้อมูล<input id="impFile" type="file" accept=".json,application/json"></label><button class="btn pri" id="impBtn">นำเข้าข้อมูล</button></div>
+      <div id="impLog" class="alert info" hidden></div>
+    </div>
     <div id="auditList"></div>
   </section>
 </main>
@@ -885,14 +891,43 @@ db={
   }}
 };
 
+
+/* ---------- นำเข้าข้อมูลจากระบบเดิม (เฉพาะเจ้าของ) ---------- */
+async function importAll(json,log){
+  const order=['customers','vehicles','staff','prices','sales','statements','payments','audit'];
+  for(const n of order){
+    const m=MAP[n], rows=(json[n]||[]).map(o=>toRow(n,o)).filter(r=>r[m.pk]);
+    for(let i=0;i<rows.length;i+=300){
+      const opt=n==='audit'?{onConflict:m.pk,ignoreDuplicates:true}:{onConflict:m.pk};
+      const{error}=await sb.from(m.table).upsert(rows.slice(i,i+300),opt); if(error)throw new Error(n+': '+error.message);
+    }
+    log(`${n}: ${rows.length} รายการ`);
+  }
+  const mx=(arr,key,pre)=>Math.max(0,...(arr||[]).map(o=>parseInt(String(o[key]||'').replace(pre,''),10)||0));
+  const c=[{name:'bill',next:mx(json.sales,'billNo','CR')+1},{name:'statement',next:mx(json.statements,'no','SM')+1},{name:'payment',next:mx(json.payments,'no','RC')+1}];
+  const{error}=await sb.from('counters').upsert(c,{onConflict:'name'}); if(error)throw new Error('counters: '+error.message);
+  log(`เลขถัดไป: CR${String(c[0].next).padStart(6,'0')} · SM${String(c[1].next).padStart(6,'0')} · RC${String(c[2].next).padStart(6,'0')}`);
+}
+$('impBtn').onclick=async()=>{
+  const f=$('impFile').files[0], box=$('impLog'); if(!f){toast('เลือกไฟล์ก่อน');return}
+  const lines=[]; const log=t=>{lines.push(t);box.hidden=false;box.textContent=lines.join(' · ')};
+  $('impBtn').disabled=true; log('กำลังนำเข้า…');
+  try{const json=JSON.parse(await f.text()); if(!json.sales||!json.customers)throw new Error('ไฟล์ไม่ใช่ไฟล์ส่งออกจากระบบเดิม');
+    lines.length=0; await importAll(json,log); await audit('นำเข้าข้อมูลจากระบบเดิม',lines.join(' · ')); log('เสร็จแล้ว');
+    Object.keys(MAP).forEach(reload); toast('นำเข้าข้อมูลเรียบร้อย')}
+  catch(e){log('ผิดพลาด: '+e.message); toast('นำเข้าไม่สำเร็จ')}
+  $('impBtn').disabled=false;
+};
+
 let started=false;
 async function startApp(session){
   $('loginView').hidden=true;$('appView').hidden=false;me=session.user.id;
   if(started)return;started=true;
   $('offline').hidden=false;$('offline').textContent='กำลังโหลดข้อมูล…';
   try{
-    const{data:mem}=await sb.from('members').select('user_id').eq('user_id',session.user.id).maybeSingle();
+    const{data:mem}=await sb.from('members').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
     if(!mem){$('offline').textContent='บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งาน ให้เจ้าของเพิ่มบัญชีนี้เป็นสมาชิกก่อน';return}
+    $('importPanel').hidden=mem.role!=='owner';
     await Promise.all(Object.keys(MAP).map(load));$('offline').hidden=true;renderAll();
     sb.channel('pos').on('postgres_changes',{event:'*',schema:'public'},p=>{const n=TABLE2NAME[p.table];if(n)reload(n)}).subscribe();
     setInterval(()=>Object.keys(MAP).forEach(reload),60000);
