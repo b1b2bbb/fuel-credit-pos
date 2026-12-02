@@ -893,10 +893,31 @@ db={
 
 
 /* ---------- นำเข้าข้อมูลจากระบบเดิม (เฉพาะเจ้าของ) ---------- */
+// ค่าเริ่มต้นสำหรับช่องที่ข้อมูลเก่าไม่มี (ฐานข้อมูลใหม่บังคับต้องมีค่า)
+const DEFAULTS={
+  customers:{credit_limit:300000,cycle_days:7,warn_pct:80,active:true},
+  vehicles:{active:true},
+  staff:{active:true},
+  prices:{product:'ดีเซล B7'},
+  sales:{backdated:false,product:'ดีเซล B7',status:'ok',paid:false,edited:false,edit_count:0,edit_history:[],over_red_confirmed:false},
+  statements:{bill_nos:[],status:'open',discount_amount:0},
+  payments:{bill_nos:[],statement_nos:[],status:'ok',discount:0},
+  audit:{}
+};
+const ALLCOLS=n=>Object.values(MAP[n].f).map(v=>Array.isArray(v)?v[0]:v);
+function fillDefaults(n,r){
+  for(const c of ALLCOLS(n)) if(!(c in r)) r[c]=null;   // ทุกแถวมีคอลัมน์ครบเท่ากัน
+  for(const[c,v]of Object.entries(DEFAULTS[n]||{})) if(r[c]==null) r[c]=v;
+  if(n==='sales'&&r.recorded_at==null) r.recorded_at=r.sold_at;
+  if(n==='prices'&&r.set_at==null) r.set_at=r.effective_at;
+  if(n==='audit'&&r.at==null) r.at=new Date().toISOString();
+  if((n==='statements'||n==='payments')&&r.created_at==null) r.created_at=new Date().toISOString();
+  return r;
+}
 async function importAll(json,log){
   const order=['customers','vehicles','staff','prices','sales','statements','payments','audit'];
   for(const n of order){
-    const m=MAP[n], rows=(json[n]||[]).map(o=>toRow(n,o)).filter(r=>r[m.pk]);
+    const m=MAP[n], rows=(json[n]||[]).map(o=>fillDefaults(n,toRow(n,o))).filter(r=>r[m.pk]);
     for(let i=0;i<rows.length;i+=300){
       const opt=n==='audit'?{onConflict:m.pk,ignoreDuplicates:true}:{onConflict:m.pk};
       const{error}=await sb.from(m.table).upsert(rows.slice(i,i+300),opt); if(error)throw new Error(n+': '+error.message);
