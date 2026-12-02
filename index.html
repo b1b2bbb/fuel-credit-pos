@@ -122,7 +122,7 @@ tr.void td.keep{text-decoration:none}
   <div class="wrap">
     <div class="top">
       <div class="brand">ชำนาญฤทธิ์เซอร์วิส<small>ขายเครดิตหน้าลาน</small></div>
-      <div class="staff"><span>พนักงาน</span><select id="staffSel" style="width:auto"></select><button class="btn" id="logoutBtn" title="ออกจากระบบ" style="padding:6px 10px">ออกจากระบบ</button></div>
+      <div class="staff"><span>พนักงาน</span><select id="staffSel" style="width:auto"></select><button class="btn" id="acctBtn" style="padding:6px 10px">บัญชีของฉัน</button><button class="btn" id="logoutBtn" title="ออกจากระบบ" style="padding:6px 10px">ออกจากระบบ</button></div>
     </div>
     <nav id="tabs" role="tablist">
       <button data-tab="sell" aria-selected="true">ขายเครดิต</button>
@@ -138,6 +138,26 @@ tr.void td.keep{text-decoration:none}
 
 <main class="wrap">
   <div id="offline" class="alert info" hidden>กำลังโหลดข้อมูล…</div>
+  <section id="acctPane" class="panel stack" hidden style="margin-bottom:20px">
+    <div class="custhead"><b style="font-size:16px">บัญชีของฉัน</b><button class="btn" id="acctClose">ปิด</button></div>
+    <div class="muted" style="font-size:13px">เข้าสู่ระบบด้วย: <b class="mono" id="acctEmail"></b></div>
+    <div class="grid2">
+      <form id="pwForm" class="stack">
+        <b>เปลี่ยนรหัสผ่าน</b>
+        <label class="f" for="pw1">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)<input id="pw1" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="f" for="pw2">พิมพ์รหัสผ่านใหม่อีกครั้ง<input id="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <div id="pwMsg" class="alert" hidden></div>
+        <button class="btn pri" type="submit" id="pwBtn">บันทึกรหัสผ่านใหม่</button>
+      </form>
+      <form id="emForm" class="stack">
+        <b>เปลี่ยนอีเมลที่ใช้เข้าสู่ระบบ</b>
+        <label class="f" for="em1">อีเมลใหม่<input id="em1" type="email" autocomplete="email" required></label>
+        <p class="muted" style="font-size:13px;margin:0">ระบบจะส่งลิงก์ยืนยันไปที่อีเมล กดลิงก์ยืนยันแล้วจึงใช้อีเมลใหม่เข้าสู่ระบบได้</p>
+        <div id="emMsg" class="alert" hidden></div>
+        <button class="btn pri" type="submit" id="emBtn">เปลี่ยนอีเมล</button>
+      </form>
+    </div>
+  </section>
 
   <!-- ขายเครดิต -->
   <section data-pane="sell" class="stack">
@@ -960,6 +980,18 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=
   const{data,error}=await sb.auth.signInWithPassword({email:$('lg_email').value.trim(),password:$('lg_pass').value});
   btn.disabled=false;if(error){$('lg_msg').hidden=false;$('lg_msg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
   $('lg_pass').value='';startApp(data.session)});
+const msg=(id,ok,t)=>{const e=$(id);e.hidden=false;e.className='alert '+(ok?'info':'bad');e.textContent=t};
+$('acctBtn').onclick=async()=>{const{data}=await sb.auth.getUser();$('acctEmail').textContent=data?.user?.email||'-';$('acctPane').hidden=false;$('acctPane').scrollIntoView({behavior:'smooth',block:'start'})};
+$('acctClose').onclick=()=>{$('acctPane').hidden=true};
+$('pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('pw1').value,b=$('pw2').value;
+  if(a.length<8)return msg('pwMsg',false,'รหัสผ่านต้องยาวอย่างน้อย 8 ตัว'); if(a!==b)return msg('pwMsg',false,'รหัสผ่านสองช่องไม่ตรงกัน');
+  $('pwBtn').disabled=true;const{error}=await sb.auth.updateUser({password:a});$('pwBtn').disabled=false;
+  if(error)return msg('pwMsg',false,'เปลี่ยนไม่สำเร็จ: '+error.message);
+  $('pw1').value=$('pw2').value='';msg('pwMsg',true,'เปลี่ยนรหัสผ่านแล้ว ครั้งหน้าให้ใช้รหัสผ่านใหม่');await audit('เปลี่ยนรหัสผ่าน','ผู้ใช้เปลี่ยนรหัสผ่านของตัวเอง')});
+$('emForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('em1').value.trim();
+  $('emBtn').disabled=true;const{error}=await sb.auth.updateUser({email:em},{emailRedirectTo:location.origin+location.pathname});$('emBtn').disabled=false;
+  if(error)return msg('emMsg',false,'เปลี่ยนไม่สำเร็จ: '+error.message);
+  msg('emMsg',true,'ส่งลิงก์ยืนยันไปที่อีเมลแล้ว เปิดอีเมลแล้วกดลิงก์ยืนยัน (อาจต้องยืนยันทั้งอีเมลเก่าและใหม่) ระหว่างนี้ยังใช้อีเมลเดิมเข้าสู่ระบบได้');await audit('ขอเปลี่ยนอีเมลเข้าสู่ระบบ','เป็น '+em)});
 $('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
 sb.auth.getSession().then(({data})=>data.session?startApp(data.session):showLogin());
 
