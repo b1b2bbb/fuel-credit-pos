@@ -925,7 +925,8 @@ async function startApp(session){
   if(started)return;started=true;
   $('offline').hidden=false;$('offline').textContent='กำลังโหลดข้อมูล…';
   try{
-    const{data:mem}=await sb.from('members').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
+    const{data:mem,error:memErr}=await sb.from('members').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
+    if(memErr){$('offline').textContent='เชื่อมต่อฐานข้อมูลไม่สำเร็จ: '+memErr.message+' (แจ้งผู้ดูแลระบบ)';return}
     if(!mem){$('offline').textContent='บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งาน ให้เจ้าของเพิ่มบัญชีนี้เป็นสมาชิกก่อน';return}
     $('importPanel').hidden=mem.role!=='owner';
     await Promise.all(Object.keys(MAP).map(load));$('offline').hidden=true;renderAll();
